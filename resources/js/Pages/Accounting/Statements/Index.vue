@@ -735,18 +735,21 @@ const PartnerStatementView = defineComponent({
   name: 'PartnerStatementView',
   props: {
     statement:  Object,
-    lang:       Object, // locale ref
-    isRtl:      Object,
+    // The page hands these over already unwrapped (plain 'ar' / true), but accept a ref too.
+    lang:       [String, Object],
+    isRtl:      [Boolean, Object],
     fmt:        Function,
     formatDate: Function,
   },
   setup(props) {
     return () => {
       const s   = props.statement
-      const l   = props.lang?.value ?? 'en'
+      // QA fix: the template passes plain values, so `.value` was always undefined and the
+      // statement stayed English / left-to-right even in Arabic mode.
+      const l   = (typeof props.lang === 'string' ? props.lang : props.lang?.value) ?? 'en'
       const fmt = props.fmt
       const fd  = props.formatDate
-      const rtl = props.isRtl?.value ?? false
+      const rtl = (typeof props.isRtl === 'boolean' ? props.isRtl : props.isRtl?.value) ?? false
 
       if (!s) return null
 
@@ -905,7 +908,7 @@ const PartnerStatementView = defineComponent({
 .stmt-tab.active {
   background: var(--cv-amber-light);
   border-color: var(--cv-amber-border);
-  color: var(--cv-amber);
+  color: var(--cv-amber-text);
 }
 .stmt-tab-icon { display: flex; align-items: center; }
 
@@ -935,7 +938,7 @@ const PartnerStatementView = defineComponent({
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--cv-amber);
+  color: var(--cv-amber-text);
   margin-bottom: 0.2rem;
 }
 .stmt-account-name {
@@ -982,7 +985,7 @@ const PartnerStatementView = defineComponent({
 }
 .stmt-summary-value.blue   { color: var(--cv-blue-text); }
 .stmt-summary-value.green  { color: var(--cv-green-bright); }
-.stmt-summary-value.amber  { color: var(--cv-amber); }
+.stmt-summary-value.amber  { color: var(--cv-amber-text); }
 .stmt-summary-value.danger { color: var(--cv-danger-text); }
 
 /* ── Table wrap (horizontal scroll) ── */
@@ -1011,7 +1014,7 @@ const PartnerStatementView = defineComponent({
 /* ── Colour helpers (additive — not overriding cv- globals) ── */
 .cv-text-blue   { color: var(--cv-blue-text); }
 .cv-text-green  { color: var(--cv-green-bright); }
-.cv-text-amber  { color: var(--cv-amber); }
+.cv-text-amber  { color: var(--cv-amber-text); }
 .cv-text-danger { color: var(--cv-danger-text); }
 .cv-text-muted  { color: var(--cv-text-muted); }
 </style>

@@ -63,9 +63,15 @@ const lockedCount = computed(() => props.years.filter(y => y.status === 'locked'
 const showPanel = ref(false)
 
 // Auto-suggest next year and dates
+// Suggest the earliest missing year between the first and last existing year (fills gaps);
+// when there is no gap, the year after the last one.
 const suggestYear = computed(() => {
     if (props.years.length === 0) return new Date().getFullYear()
-    return Math.max(...props.years.map(y => y.year)) + 1
+    const have = new Set(props.years.map(y => Number(y.year)))
+    const min  = Math.min(...have)
+    const max  = Math.max(...have)
+    for (let y = min; y <= max; y++) if (!have.has(y)) return y
+    return max + 1
 })
 const suggestStart = computed(() => `${suggestYear.value}-01-01`)
 const suggestEnd   = computed(() => `${suggestYear.value}-12-31`)
@@ -218,7 +224,7 @@ const confirmBody = computed(() => {
                     style="padding:3rem;display:flex;flex-direction:column;align-items:center;gap:1rem;text-align:center"
                 >
                     <div style="width:3.5rem;height:3.5rem;border-radius:50%;background:var(--cv-bg-card-alt);border:1px solid var(--cv-border);display:flex;align-items:center;justify-content:center">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--cv-amber)">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--cv-amber-text)">
                             <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
                             <line x1="16" y1="2" x2="16" y2="6"/>
                             <line x1="8" y1="2" x2="8" y2="6"/>
@@ -391,7 +397,7 @@ const confirmBody = computed(() => {
                                     class="cv-input"
                                     placeholder="2025"
                                     @change="onYearChange"
-                                    style="font-size:1.1rem;font-weight:700;color:var(--cv-amber)"
+                                    style="font-size:1.1rem;font-weight:700;color: var(--cv-amber-text)"
                                 />
                                 <div v-if="form.errors.year" class="cv-field-error">{{ form.errors.year }}</div>
                             </div>
@@ -479,12 +485,12 @@ const confirmBody = computed(() => {
 .fy-stat-value { font-size:1.5rem; font-weight:800; }
 .fy-stat-blue  .fy-stat-value { color: var(--cv-blue-text); }
 .fy-stat-green .fy-stat-value { color: var(--cv-green-bright); }
-.fy-stat-amber .fy-stat-value { color: var(--cv-amber); }
+.fy-stat-amber .fy-stat-value { color: var(--cv-amber-text); }
 .fy-stat-muted .fy-stat-value { color: var(--cv-text-muted); }
 
 .fy-avatar { width:2.5rem; height:2.5rem; border-radius:var(--cv-radius-sm); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
 .fy-avatar-open   { background:rgba(92,196,106,0.12);  border:1px solid rgba(92,196,106,0.25);  color:var(--cv-green-bright); }
-.fy-avatar-closed { background:rgba(232,160,48,0.12);  border:1px solid rgba(232,160,48,0.25);  color:var(--cv-amber); }
+.fy-avatar-closed { background:rgba(232,160,48,0.12);  border:1px solid rgba(232,160,48,0.25);  color: var(--cv-amber-text); }
 .fy-avatar-locked { background:rgba(255,255,255,0.04); border:1px solid var(--cv-border);        color:var(--cv-text-muted); }
 
 .fy-row   { display:flex; align-items:center; justify-content:space-between; gap:0.5rem; }

@@ -207,7 +207,7 @@ const t = computed(() => lang.value === 'ar' ? {
     nutritionHint:   'اتركها فارغة إذا لم تكن معروفة. CP = بروتين خام، TDN = مواد غذائية قابلة للهضم، DM = مادة جافة',
     s3Title:         'التسعير والتوريد',
     s3Sub:           'التكلفة والمورد',
-    costLabel:       'التكلفة / الوحدة (جنيه) *',
+    costLabel:       'سعر مرجعي / الوحدة (جنيه) — اختياري',
     supplierLabel:   'المورد (اختياري)',
     supplierPh:      '— بدون مورد —',
     notesLabel:      'ملاحظات',
@@ -251,7 +251,7 @@ const t = computed(() => lang.value === 'ar' ? {
     nutritionHint:   'Leave blank if unknown. CP = Crude Protein, TDN = Total Digestible Nutrients, DM = Dry Matter',
     s3Title:         'Pricing & Supply',
     s3Sub:           'Unit cost and supplier',
-    costLabel:       'Cost per Unit (EGP) *',
+    costLabel:       'Reference price per Unit (EGP) — optional (real cost comes from Inventory)',
     supplierLabel:   'Supplier (optional)',
     supplierPh:      '— No supplier —',
     notesLabel:      'Notes',
@@ -656,7 +656,7 @@ const t = computed(() => lang.value === 'ar' ? {
                     <div class="cv-modal">
                         <div class="cv-modal-header">
                             <div class="cv-modal-danger-icon"
-                                 style="background:rgba(232,160,48,0.15);color:var(--cv-amber)">
+                                 style="background:rgba(232,160,48,0.15);color: var(--cv-amber-text)">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                      stroke-width="1.7" width="28" height="28">
                                     <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
@@ -716,7 +716,7 @@ const t = computed(() => lang.value === 'ar' ? {
     border-radius: 999px;
 }
 .chip-green { background: rgba(92,196,106,0.12);  color: var(--cv-green-bright); }
-.chip-amber { background: rgba(232,160,48,0.12);  color: var(--cv-amber); }
+.chip-amber { background: rgba(232,160,48,0.12);  color: var(--cv-amber-text); }
 .chip-blue  { background: rgba(96,168,224,0.12);  color: var(--cv-blue-text); }
 .chip-muted { background: rgba(85,112,96,0.12);   color: var(--cv-text-muted); }
 

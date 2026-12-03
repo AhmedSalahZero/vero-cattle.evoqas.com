@@ -80,6 +80,8 @@ class UserController extends Controller
         'customers',
         'suppliers',
         'fixed_assets',
+        'analysis',
+        'financial_studies',
     ];
 
     // ── Permission preset templates ───────────────────────────────
@@ -87,7 +89,15 @@ class UserController extends Controller
     // They are never stored as role bundles.
     private function permissionTemplates(): array
     {
+        // Company Admin = everything inside the company (all modules, all actions),
+        // except platform-level modules reserved for the Super Admin.
+        $companyAdmin = [];
+        foreach (array_diff($this->modules, ['companies']) as $module) {
+            $companyAdmin[$module] = ['view', 'create', 'edit', 'delete'];
+        }
+
         return [
+            'Company Admin' => $companyAdmin,
             'Farm Manager' => [
                 'farms'           => ['view', 'create', 'edit', 'delete'],
                 'animals'         => ['view', 'create', 'edit', 'delete'],
@@ -353,7 +363,7 @@ class UserController extends Controller
             'job_title_en'  => $validated['job_title_en'] ?? null,
             'job_title_ar'  => $validated['job_title_ar'] ?? null,
             'language'      => $validated['language']     ?? 'en',
-            'theme'         => $validated['theme']        ?? 'dark',
+            'theme'         => $validated['theme']        ?? 'light',
             'is_active'     => $validated['is_active']    ?? true,
             'avatar'        => $avatarPath,
         ]);
@@ -456,7 +466,7 @@ class UserController extends Controller
             'job_title_en'  => $validated['job_title_en'] ?? null,
             'job_title_ar'  => $validated['job_title_ar'] ?? null,
             'language'      => $validated['language']     ?? 'en',
-            'theme'         => $validated['theme']        ?? 'dark',
+            'theme'         => $validated['theme']        ?? 'light',
             'is_active'     => $validated['is_active']    ?? true,
         ]);
 

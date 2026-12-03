@@ -445,7 +445,7 @@ const fmtW = (n) => n == null ? '—' : Number(n).toLocaleString(lang.value === 
                             <!-- Section 1: Location -->
                             <div class="cv-card p-4">
                                 <div class="cv-section-title">
-                                    <span class="cv-number-badge" style="background:var(--cv-amber-light);color:var(--cv-amber);border:1px solid var(--cv-amber-border);border-radius:50%;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700">{{ lang === 'ar' ? '١' : '1' }}</span>
+                                    <span class="cv-number-badge" style="background:var(--cv-amber-light);color: var(--cv-amber-text);border:1px solid var(--cv-amber-border);border-radius:50%;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700">{{ lang === 'ar' ? '١' : '1' }}</span>
                                     {{ lang === 'ar' ? 'الموقع والماشية' : 'Location & Animal' }}
                                 </div>
                                 <div class="flex flex-col gap-3">

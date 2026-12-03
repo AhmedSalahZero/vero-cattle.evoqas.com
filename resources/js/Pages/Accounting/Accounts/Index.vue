@@ -313,6 +313,24 @@
                             <div class="coa-panel-section-num">1</div>
                             <div class="coa-panel-section-title">{{ t({ en: 'Account Code', ar: 'رمز الحساب' }) }}</div>
 
+                            <!-- Parent picker — FIRST, so the user chooses where the account lives before typing its code -->
+                            <div class="cv-field" v-if="!panelContext">
+                                <label class="cv-label">{{ t({ en: 'Parent Account', ar: 'الحساب الرئيسي' }) }}</label>
+                                <div class="coa-parent-wrap">
+                                    <div class="coa-parent-search">
+                                        <input v-model="parentSearch" type="text" class="cv-input" :placeholder="t({ en: 'Search parent…', ar: 'بحث عن حساب رئيسي…' })"/>
+                                    </div>
+                                    <div class="coa-parent-list">
+                                        <div class="coa-parent-opt" :class="{ active: form.parent_id === null }" @click="form.parent_id = null">
+                                            — {{ t({ en: 'Root (no parent)', ar: 'جذر (بلا رئيسي)' }) }} —
+                                        </div>
+                                        <div v-for="p in filteredParents" :key="p.id" class="coa-parent-opt" :class="{ active: form.parent_id === p.id }" @click="form.parent_id = p.id">
+                                            {{ p.code }} — {{ n(p, 'name') }}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div v-if="errors.parent_id" class="cv-field-error">{{ errors.parent_id }}</div>
+                            </div>
                             <div class="cv-field">
                                 <label class="cv-label">{{ t({ en: 'Account Code', ar: 'رمز الحساب' }) }} <span class="coa-required">*</span></label>
 
@@ -449,24 +467,6 @@
                                 <div v-if="errors.code" class="cv-field-error">{{ errors.code }}</div>
                             </div>
 
-                            <!-- Parent picker — hidden when context locks it -->
-                            <div class="cv-field" v-if="!panelContext">
-                                <label class="cv-label">{{ t({ en: 'Parent Account', ar: 'الحساب الرئيسي' }) }}</label>
-                                <div class="coa-parent-wrap">
-                                    <div class="coa-parent-search">
-                                        <input v-model="parentSearch" type="text" class="cv-input" :placeholder="t({ en: 'Search parent…', ar: 'بحث عن حساب رئيسي…' })"/>
-                                    </div>
-                                    <div class="coa-parent-list">
-                                        <div class="coa-parent-opt" :class="{ active: form.parent_id === null }" @click="form.parent_id = null">
-                                            — {{ t({ en: 'Root (no parent)', ar: 'جذر (بلا رئيسي)' }) }} —
-                                        </div>
-                                        <div v-for="p in filteredParents" :key="p.id" class="coa-parent-opt" :class="{ active: form.parent_id === p.id }" @click="form.parent_id = p.id">
-                                            {{ p.code }} — {{ n(p, 'name') }}
-                                        </div>
-                                    </div>
-                                </div>
-                                <div v-if="errors.parent_id" class="cv-field-error">{{ errors.parent_id }}</div>
-                            </div>
                             <!-- Parent locked display -->
                             <div v-if="panelContext && panelContext.parentId" class="coa-locked-row">
                                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>

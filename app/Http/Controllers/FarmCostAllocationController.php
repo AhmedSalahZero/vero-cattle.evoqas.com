@@ -55,7 +55,7 @@ class FarmCostAllocationController extends Controller
         // §6.5 — session-based company resolution for Super Admin
         $companyId = $this->resolveCompanyId($request);
 
-        $query = FarmCostAllocation::with(['farm:id,name_en,name_ar', 'fiscalYear:id,year'])
+        $query = FarmCostAllocation::with(['farm:id,name_en,name_ar', 'fiscalYear:id,year', 'overheadLines.overheadType'])
             ->where('company_id', $companyId);
 
         if ($request->filled('farm_id'))  $query->where('farm_id', $request->farm_id);
@@ -65,7 +65,7 @@ class FarmCostAllocationController extends Controller
         $allocations = $query->orderByDesc('year')
             ->orderByDesc('month')
             ->get()
-            ->map(fn($a) => $this->formatAllocation($a));
+            ->map(fn($a) => $this->formatAllocationFull($a));
 
         // KPI strip
         $pendingPost   = FarmCostAllocation::where('company_id', $companyId)->where('status', 'draft')->count();
@@ -333,6 +333,13 @@ class FarmCostAllocationController extends Controller
             'payment_account_id'   => ['required', 'integer', 'exists:accounts,id'],
             'overhead_actuals'     => ['nullable', 'array'],
             'overhead_actuals.*'   => ['numeric', 'min:0'],
+            // Optional: the day the cost was actually paid. Cannot precede the
+            // allocation month's end or lie in the future. Blank = today.
+            'settlement_date'      => [
+                'nullable', 'date',
+                'after_or_equal:' . $farmCostAllocation->month_end->toDateString(),
+                'before_or_equal:today',
+            ],
         ]);
 
         // The payment account must belong to the same company as the
@@ -355,7 +362,8 @@ class FarmCostAllocationController extends Controller
                 (string) $request->labor_actual,
                 $overheadActuals,
                 (int) $request->payment_account_id,
-                $authUser->id
+                $authUser->id,
+                $request->input('settlement_date')
             );
         } catch (\RuntimeException $e) {
             return back()->withErrors(['settle' => $e->getMessage()]);
@@ -524,6 +532,7 @@ class FarmCostAllocationController extends Controller
         return [
             'id'                => $a->id,
             'farm_id'           => $a->farm_id,
+            'farm_name'         => optional($a->farm)->name_en ?: optional($a->farm)->name_ar,
             'farm_name_en'      => optional($a->farm)->name_en,
             'farm_name_ar'      => optional($a->farm)->name_ar,
             'fiscal_year_id'    => $a->fiscal_year_id,

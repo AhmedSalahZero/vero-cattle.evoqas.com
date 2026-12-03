@@ -605,7 +605,7 @@ function onFilePicked(event) {
 						style="font-size:0.6875rem; color:var(--cv-text-muted); text-transform:uppercase; letter-spacing:.1em; margin-bottom:.375rem;">
 						{{ ui.unmatched }}
 					</div>
-					<div style="font-size:1.5rem; font-weight:700; color:var(--cv-amber);">
+					<div style="font-size:1.5rem; font-weight:700; color: var(--cv-amber-text);">
 						{{ summaryData.unmatched_lines }}
 					</div>
 				</div>

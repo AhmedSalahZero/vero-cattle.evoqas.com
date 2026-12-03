@@ -329,7 +329,7 @@ const doDelete = () => {
 .green { color:var(--cv-green-bright); }
 .blue  { color:var(--cv-blue-text); }
 .muted { color:var(--cv-text-muted); }
-.amber { color:var(--cv-amber); }
+.amber { color: var(--cv-amber-text); }
 
 /* ── Amber CTA button ────────────────────────── */
 .btn-amber {

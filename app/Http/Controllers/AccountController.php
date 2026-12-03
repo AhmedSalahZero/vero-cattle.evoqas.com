@@ -91,13 +91,13 @@ class AccountController extends Controller
         // and correctly receive no addition from this loop.
 
         foreach ($accounts as $accId => $acc) {
-            if (($acc['balance'] ?? 0) == 0) continue; // nothing to propagate
+            if (($acc['rollup_amount'] ?? 0) == 0) continue; // nothing to propagate
 
             // Walk up the parent chain, adding this account's balance to every ancestor
             $parentId = $acc['parent_id'] ?? null;
             while ($parentId !== null && isset($accounts[$parentId])) {
                 $accounts[$parentId]['balance'] = round(
-                    ($accounts[$parentId]['balance'] ?? 0) + ($acc['balance'] ?? 0),
+                    ($accounts[$parentId]['balance'] ?? 0) + ($acc['rollup_amount'] ?? 0),
                     2
                 );
                 $parentId = $accounts[$parentId]['parent_id'] ?? null;
@@ -379,6 +379,14 @@ class AccountController extends Controller
             'type'                 => $a->type,
             'normal_balance'       => $a->normal_balance,
             'balance'              => round($balance, 2),   // ← live running balance
+            // Amount this account contributes to its parent group. A contra account
+            // (e.g. Accumulated Depreciation: credit-normal inside the debit-side
+            // asset section) contributes NEGATIVELY so it is deducted, not added.
+            'rollup_amount'        => round(
+                ($a->normal_balance === (in_array($a->type, ['asset', 'expense', 'cogs'], true) ? 'debit' : 'credit'))
+                    ? $balance : -$balance,
+                2
+            ),
             'is_system'            => (bool) $a->is_system,
             'allow_direct_posting' => (bool) $a->allow_direct_posting,
             'is_active'            => (bool) $a->is_active,

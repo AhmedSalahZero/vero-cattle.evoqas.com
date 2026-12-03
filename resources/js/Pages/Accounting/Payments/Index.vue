@@ -378,7 +378,13 @@ const allocationDiff = computed(() => {
 	return Math.round((total - alloced) * 100) / 100
 })
 
-const allocationBalanced = computed(() => Math.abs(allocationDiff.value) < 0.01)
+// 📌 METHODOLOGY REFERENCE: MultiInvoicePaymentAllocation (#46)
+// Same rule as the server: |payment − Σ allocations| ≤ 0.005.
+// The difference is rounded to 4 decimals first so computer decimal noise cannot decide the result.
+const allocationBalanced = computed(() => {
+	const exact = Math.abs(parseFloat(form.amount || 0) - allocationTotal.value)
+	return Math.round(exact * 10000) / 10000 <= 0.005
+})
 
 const fiscalDateRanges = computed(() =>
 	(dynamicFiscalYears.value ?? [])
@@ -1694,7 +1700,7 @@ watch(() => form.currency, (val) => {
 	display: flex;
 	align-items: center;
 	gap: 0.5rem;
-	color: var(--cv-amber);
+	color: var(--cv-amber-text);
 	font-weight: 700;
 	font-size: 0.85rem;
 	margin-bottom: 0.75rem;
@@ -1793,7 +1799,7 @@ watch(() => form.currency, (val) => {
 }
 
 .tab-btn.active {
-	color: var(--cv-amber);
+	color: var(--cv-amber-text);
 	border-bottom-color: var(--cv-amber);
 	background: var(--cv-amber-light);
 }
@@ -2068,12 +2074,12 @@ watch(() => form.currency, (val) => {
 }
 
 .page-link:hover {
-	color: var(--cv-amber);
+	color: var(--cv-amber-text);
 	background: var(--cv-amber-light);
 }
 
 .page-link.active {
-	color: var(--cv-amber);
+	color: var(--cv-amber-text);
 	background: var(--cv-amber-light);
 	border-color: var(--cv-amber-border);
 }

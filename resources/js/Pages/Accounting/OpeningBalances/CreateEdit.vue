@@ -295,7 +295,7 @@ const equityLines    = computed(() => accountLines.filter(l => l._acc.type === '
                 <div class="cv-page-hero-sub">
                     <template v-if="selectedFy">
                         {{ t('Fiscal Year', 'السنة المالية') }}
-                        <span style="color:var(--cv-amber);font-weight:700;margin-inline-start:4px">{{ selectedFy.year }}</span>
+                        <span style="color: var(--cv-amber-text);font-weight:700;margin-inline-start:4px">{{ selectedFy.year }}</span>
                         <span class="cv-badge" :class="selectedFy.status === 'open' ? 'cv-badge-green' : 'cv-badge-neutral'" style="margin-inline-start:8px">
                             {{ selectedFy.status === 'open' ? t('Open','مفتوحة') : selectedFy.status }}
                         </span>

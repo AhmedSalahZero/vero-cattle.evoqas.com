@@ -15,6 +15,7 @@
 import { ref, computed } from 'vue'
 import { Head, Link, useForm, router } from '@inertiajs/vue3'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
+import { localToday } from '@/Composables/useLocale'
 
 const props = defineProps({
     company: { type: Object, default: null },
@@ -40,8 +41,21 @@ const form = useForm({
     fiscal_year_start_month: props.company?.fiscal_year_start_month ?? 1,
     accounting_mode:         props.company?.accounting_mode         ?? 'standalone',
     is_active:               props.company?.is_active               ?? true,
-    subscription_starts_at:  props.company?.subscription_starts_at ?? '',
-    subscription_ends_at:    props.company?.subscription_ends_at   ?? '',
+    // ── Products the company subscribed to ───────────────────────
+    // Each product has its own on/off switch and its own validity dates.
+    // A new company starts with the Cattle ERP switched on.
+    products: {
+        cattle_erp: {
+            enabled:   props.company?.products?.cattle_erp?.enabled   ?? true,
+            starts_at: props.company?.products?.cattle_erp?.starts_at ?? '',
+            ends_at:   props.company?.products?.cattle_erp?.ends_at   ?? '',
+        },
+        cattle_ap: {
+            enabled:   props.company?.products?.cattle_ap?.enabled   ?? false,
+            starts_at: props.company?.products?.cattle_ap?.starts_at ?? '',
+            ends_at:   props.company?.products?.cattle_ap?.ends_at   ?? '',
+        },
+    },
     // ── NEW — user quota ─────────────────────────────────────────
     // null = unlimited; integer 1-999 = hard cap
     max_users:               props.company?.max_users               ?? null,
@@ -86,17 +100,23 @@ function submit() {
     }
 }
 
-// ── Subscription expiry preview ───────────────────────────────────
-const expiryInfo = computed(() => {
-    if (!form.subscription_ends_at) return null
-    const today = new Date(); today.setHours(0,0,0,0)
-    const end   = new Date(form.subscription_ends_at)
-    const days  = Math.ceil((end - today) / 86400000)
+// ── Products list + expiry preview (one line per product) ─────────
+const productList = [
+    { key: 'cattle_erp', label: 'Cattle ERP',                  labelAr: 'نظام إدارة المواشي (ERP)' },
+    { key: 'cattle_ap',  label: 'Cattle Analysis & Planning',  labelAr: 'تحليل وتخطيط المواشي' },
+]
+
+function expiryOf(key) {
+    const p = form.products[key]
+    if (!p.enabled || !p.ends_at) return null
+    const [ey, em, ed] = String(p.ends_at).slice(0, 10).split('-').map(Number)
+    const [ty, tm, td] = localToday().split('-').map(Number)
+    const days = Math.round((Date.UTC(ey, em - 1, ed) - Date.UTC(ty, tm - 1, td)) / 86400000)
     if (days < 0)   return { label: `Expired ${Math.abs(days)} days ago`, type: 'danger' }
     if (days === 0)  return { label: 'Expires today', type: 'danger' }
     if (days <= 14)  return { label: `${days} days remaining`, type: 'warning' }
     return { label: `${days} days remaining`, type: 'success' }
-})
+}
 
 // ── User quota live preview (edit mode only) ──────────────────────
 // Shows how many users are already created vs the new cap being set.
@@ -357,40 +377,44 @@ function initials(c) {
                         <div class="section-head">
                             <div class="section-num section-num-amber">4</div>
                             <div>
-                                <h2 class="section-title">Subscription &amp; User Quota</h2>
+                                <h2 class="section-title">Products, Subscription &amp; User Quota</h2>
                                 <p class="section-sub">
-                                    Access period and maximum number of users for this company.
-                                    Leave dates empty for unrestricted access. Leave user quota empty for unlimited users.
+                                    Which products this company has subscribed to, the access period of each,
+                                    and the maximum number of users. Leave dates empty for unrestricted access.
+                                    Leave user quota empty for unlimited users.
                                 </p>
                             </div>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                            <!-- Subscription Start -->
-                            <div class="field">
-                                <label class="field-label" for="sub_start">
-                                    <svg class="w-3.5 h-3.5 inline mr-1 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
-                                    </svg>
-                                    Subscription Start
-                                </label>
-                                <input id="sub_start" v-model="form.subscription_starts_at" type="date"
-                                       class="finput" :class="{'finput--err': form.errors.subscription_starts_at}"/>
-                                <p v-if="form.errors.subscription_starts_at" class="field-error">{{ form.errors.subscription_starts_at }}</p>
-                            </div>
+                            <!-- Products: each one has its own switch and dates -->
+                            <div v-for="p in productList" :key="p.key" class="field sm:col-span-2 product-row">
+                                <div class="product-row-head">
+                                    <label class="product-switch">
+                                        <input type="checkbox" v-model="form.products[p.key].enabled" />
+                                        <span class="field-label" style="margin:0">{{ p.label }}</span>
+                                        <span class="product-ar">{{ p.labelAr }}</span>
+                                    </label>
+                                    <div v-if="expiryOf(p.key)" class="expiry-pill" :class="`expiry-${expiryOf(p.key).type}`">
+                                        {{ expiryOf(p.key).label }}
+                                    </div>
+                                </div>
 
-                            <!-- Subscription End -->
-                            <div class="field">
-                                <label class="field-label" for="sub_end">
-                                    <svg class="w-3.5 h-3.5 inline mr-1 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
-                                    </svg>
-                                    Subscription End
-                                </label>
-                                <input id="sub_end" v-model="form.subscription_ends_at" type="date"
-                                       class="finput" :class="{'finput--err': form.errors.subscription_ends_at}"
-                                       :min="form.subscription_starts_at || undefined"/>
-                                <p v-if="form.errors.subscription_ends_at" class="field-error">{{ form.errors.subscription_ends_at }}</p>
+                                <div v-if="form.products[p.key].enabled" class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                    <div class="field">
+                                        <label class="field-label" :for="`${p.key}_start`">Start</label>
+                                        <input :id="`${p.key}_start`" v-model="form.products[p.key].starts_at" type="date"
+                                               class="finput" :class="{'finput--err': form.errors[`products.${p.key}.starts_at`]}"/>
+                                        <p v-if="form.errors[`products.${p.key}.starts_at`]" class="field-error">{{ form.errors[`products.${p.key}.starts_at`] }}</p>
+                                    </div>
+                                    <div class="field">
+                                        <label class="field-label" :for="`${p.key}_end`">End</label>
+                                        <input :id="`${p.key}_end`" v-model="form.products[p.key].ends_at" type="date"
+                                               class="finput" :class="{'finput--err': form.errors[`products.${p.key}.ends_at`]}"
+                                               :min="form.products[p.key].starts_at || undefined"/>
+                                        <p v-if="form.errors[`products.${p.key}.ends_at`]" class="field-error">{{ form.errors[`products.${p.key}.ends_at`] }}</p>
+                                    </div>
+                                </div>
                             </div>
 
                             <!-- ── NEW: Max Users ──────────────────────────────── -->
@@ -427,17 +451,6 @@ function initials(c) {
                                 <p v-if="form.errors.max_users" class="field-error">{{ form.errors.max_users }}</p>
                             </div>
                         </div>
-
-                        <!-- Live expiry pill -->
-                        <Transition name="fade">
-                            <div v-if="expiryInfo" class="expiry-pill" :class="`expiry-${expiryInfo.type}`">
-                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                    <path v-if="expiryInfo.type==='success'" stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                    <path v-else stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
-                                </svg>
-                                {{ expiryInfo.label }}
-                            </div>
-                        </Transition>
 
                         <!-- ── Live quota bar (edit mode, when cap is set) ──── -->
                         <Transition name="fade">
@@ -547,6 +560,12 @@ function initials(c) {
 </template>
 
 <style scoped>
+/* Product rows in the subscription section */
+.product-row { border: 1px solid var(--cv-border); border-radius: var(--cv-radius-md); padding: 0.875rem 1rem; background: var(--cv-bg-card-alt); }
+.product-row-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.25rem; }
+.product-switch { display: inline-flex; align-items: center; gap: 0.625rem; cursor: pointer; }
+.product-ar { font-size: 0.8125rem; color: var(--cv-text-muted); }
+
 
 /* ── Page shell ─────────────────────────────────────────────────── */
 .pg-shell { min-height: 100vh; background-color: var(--cv-bg); }
@@ -554,7 +573,7 @@ function initials(c) {
 /* ── Hero ───────────────────────────────────────────────────────── */
 .pg-hero {
     position: relative; overflow: hidden;
-    background: linear-gradient(135deg, #0A3A1E 0%, #155C30 55%, #1A6B3A 100%);
+    background: var(--cv-hero-grad);
     border-bottom: 1px solid rgba(255,255,255,0.07);
 }
 .pg-hero-glow {
@@ -582,7 +601,7 @@ function initials(c) {
 .hero-eyebrow {
     font-size: 0.625rem; font-weight: 700;
     letter-spacing: 0.16em; text-transform: uppercase;
-    color: #4DBF7A; margin-bottom: 0.25rem;
+    color: var(--cv-green-bright); margin-bottom: 0.25rem;
 }
 .hero-title {
     font-size: 1.5rem; font-weight: 800; color: #ffffff;
@@ -593,7 +612,7 @@ function initials(c) {
 /* ── Breadcrumb ─────────────────────────────────────────────────── */
 .eyebrow-crumb {
     font-size: 0.625rem; font-weight: 700;
-    letter-spacing: 0.12em; text-transform: uppercase; color: var(--cv-amber);
+    letter-spacing: 0.12em; text-transform: uppercase; color: var(--cv-amber-text);
 }
 .crumb-link {
     font-size: 0.8125rem; color: var(--cv-text-muted); text-decoration: none;
@@ -642,9 +661,9 @@ function initials(c) {
     display: block; font-size: 0.75rem; font-weight: 600;
     color: var(--cv-text-secondary); margin-bottom: 0.375rem;
 }
-.req { color: #C0392B; margin-left: 2px; }
+.req { color: var(--cv-danger-text); margin-left: 2px; }
 .field-hint  { font-size: 0.6875rem; color: var(--cv-text-muted); margin-top: 0.3rem; }
-.field-error { font-size: 0.6875rem; color: #C0392B; margin-top: 0.3rem;
+.field-error { font-size: 0.6875rem; color: var(--cv-danger-text); margin-top: 0.3rem;
                display: flex; align-items: center; gap: 0.25rem; }
 
 /* ── Inputs ─────────────────────────────────────────────────────── */
@@ -702,7 +721,7 @@ function initials(c) {
 .btn-remove-logo {
     display: inline-flex; align-items: center;
     font-size: 0.8125rem; font-weight: 600; cursor: pointer;
-    color: #C0392B; background: transparent; border: none;
+    color: var(--cv-danger-text); background: transparent; border: none;
     padding: 0.5rem 0.625rem; margin-left: 0.375rem;
     transition: opacity 0.15s;
 }
@@ -764,8 +783,8 @@ function initials(c) {
     border: 1px solid;
 }
 .expiry-success { background: rgba(26,107,58,0.08); color: #1A6B3A; border-color: rgba(26,107,58,0.25); }
-.expiry-warning { background: rgba(232,131,10,0.08); color: #C46D08; border-color: rgba(232,131,10,0.3); }
-.expiry-danger  { background: rgba(192,57,43,0.08); color: #C0392B; border-color: rgba(192,57,43,0.3); }
+.expiry-warning { background: rgba(232,131,10,0.08); color: var(--cv-amber-text); border-color: rgba(232,131,10,0.3); }
+.expiry-danger  { background: rgba(192,57,43,0.08); color: var(--cv-danger-text); border-color: rgba(192,57,43,0.3); }
 
 /* ── Quota input row ────────────────────────────────────────────── */
 .quota-input-row {

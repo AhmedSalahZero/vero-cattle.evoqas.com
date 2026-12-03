@@ -970,7 +970,9 @@ class FixedAssetController extends Controller
             'farm_id'            => 'nullable|exists:farms,id',
             'asset_code'         => [
                 'required', 'string', 'max:255',
+                // Unique per company (two companies may both use FA-001)
                 Rule::unique('fixed_assets', 'asset_code')
+                    ->where('company_id', $this->resolveCompanyId($request))
                     ->ignore($ignoreId)
                     ->whereNull('deleted_at'),
             ],

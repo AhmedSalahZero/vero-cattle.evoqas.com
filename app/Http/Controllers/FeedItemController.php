@@ -115,12 +115,13 @@ class FeedItemController extends Controller
     // ── Private helpers ───────────────────────────────────────────
     private function validateItem(Request $request, ?int $ignoreId = null): array
     {
-        return $request->validate([
+        $validated = $request->validate([
             'name_en'     => 'required|string|max:255',
             'name_ar'     => 'nullable|string|max:255',
             'type'        => ['required', Rule::in(['roughage', 'concentrate', 'supplement', 'mineral', 'other'])],
             'unit'        => 'required|string|max:50',
-            'unit_cost'   => 'required|numeric|min:0',
+            // Optional: the real cost is the inventory weighted-average cost; this is only a reference price.
+            'unit_cost'   => 'nullable|numeric|min:0',
             'cp_pct'      => 'nullable|numeric|min:0|max:100',
             'tdn_pct'     => 'nullable|numeric|min:0|max:100',
             'dm_pct'      => 'nullable|numeric|min:0|max:100',
@@ -130,6 +131,10 @@ class FeedItemController extends Controller
             'is_active'   => 'boolean',
             'notes'       => 'nullable|string',
         ]);
+
+        $validated['unit_cost'] = $validated['unit_cost'] ?? 0;   // column is NOT NULL, default 0
+
+        return $validated;
     }
 
     private function formatItem(FeedItem $item): array

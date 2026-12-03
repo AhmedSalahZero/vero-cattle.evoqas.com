@@ -234,7 +234,7 @@ function accountLabel(acc) {
                         {{ lang === 'ar' ? 'بيع جديد' : 'New Sale' }}
                     </Link>
                     <button @click="showFilters = !showFilters" class="cv-btn cv-btn-ghost"
-                        :style="hasActiveFilters ? 'color:var(--cv-amber);border-color:var(--cv-amber-border);' : ''">
+                        :style="hasActiveFilters ? 'color: var(--cv-amber-text);border-color:var(--cv-amber-border);' : ''">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
                         {{ lang === 'ar' ? 'تصفية' : 'Filter' }}
                         <span v-if="hasActiveFilters" class="filter-dot"></span>
@@ -258,11 +258,11 @@ function accountLabel(acc) {
                     </div>
                     <div class="kpi-card">
                         <div class="kpi-label">{{ lang === 'ar' ? 'مسودة' : 'Draft' }}</div>
-                        <div class="kpi-value" style="color:var(--cv-amber);">{{ kpiDraft }}</div>
+                        <div class="kpi-value" style="color: var(--cv-amber-text);">{{ kpiDraft }}</div>
                     </div>
                     <div class="kpi-card" style="min-width:220px;">
                         <div class="kpi-label">{{ lang === 'ar' ? 'إيرادات الصفحة (مؤكد+مدفوع)' : 'Page Revenue (confirmed + paid)' }}</div>
-                        <div class="kpi-value" style="color:var(--cv-amber);font-size:1rem;">
+                        <div class="kpi-value" style="color: var(--cv-amber-text);font-size:1rem;">
                             {{ fmtMoney(kpiRevenue) }}
                             <span style="font-size:0.7rem;opacity:0.6;margin-inline-start:3px;">EGP</span>
                         </div>
@@ -374,7 +374,7 @@ function accountLabel(acc) {
                                         </span>
                                     </td>
                                     <td class="col-num">
-                                        <span style="color:var(--cv-amber);font-weight:700;font-variant-numeric:tabular-nums;font-size:0.8125rem;white-space:nowrap;">
+                                        <span style="color: var(--cv-amber-text);font-weight:700;font-variant-numeric:tabular-nums;font-size:0.8125rem;white-space:nowrap;">
                                             {{ fmtMoney(rec.total_amount) }}
                                         </span>
                                     </td>
@@ -546,7 +546,7 @@ function accountLabel(acc) {
                                         <span class="confirm-summary-label">
                                             {{ lang === 'ar' ? 'الإجمالي' : 'Total' }}
                                         </span>
-                                        <span class="confirm-summary-value" style="color:var(--cv-amber);font-weight:700;">
+                                        <span class="confirm-summary-value" style="color: var(--cv-amber-text);font-weight:700;">
                                             {{ fmtMoney(confirmingRecord?.total_amount) }}
                                             <span style="font-size:0.7rem;opacity:0.6;margin-inline-start:3px;">EGP</span>
                                         </span>
@@ -558,7 +558,7 @@ function accountLabel(acc) {
 
                                 <!-- Revenue account selector -->
                                 <div class="cv-field">
-                                    <label class="cv-label" style="color:var(--cv-amber);font-weight:700;">
+                                    <label class="cv-label" style="color: var(--cv-amber-text);font-weight:700;">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;display:inline;margin-inline-end:4px;"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
                                         {{ lang === 'ar' ? 'حساب الإيرادات *' : 'Revenue Account *' }}
                                     </label>
@@ -667,7 +667,7 @@ function accountLabel(acc) {
                                     </div>
                                     <div class="confirm-summary-row">
                                         <span class="confirm-summary-label">{{ lang === 'ar' ? 'الإجمالي' : 'Total' }}</span>
-                                        <span class="confirm-summary-value" style="color:var(--cv-amber);font-weight:700;">
+                                        <span class="confirm-summary-value" style="color: var(--cv-amber-text);font-weight:700;">
                                             {{ fmtMoney(cancellingRecord?.total_amount) }}
                                             <span style="font-size:0.7rem;opacity:0.6;margin-inline-start:3px;">EGP</span>
                                         </span>

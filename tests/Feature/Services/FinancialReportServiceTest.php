@@ -527,6 +527,52 @@ class FinancialReportServiceTest extends TestCase
         $this->assertEquals(8000.00, $result['liabilities'][0]['balance']);
     }
 
+    // ── G20b: Contra-asset (accumulated depreciation) is DEDUCTED ─────────
+
+    /** @test */
+    public function balance_sheet_deducts_contra_asset_and_still_balances(): void
+    {
+        $bankId = $this->makeAccount('1501', 'Bank',      'asset',  'debit');
+        $capId  = $this->makeAccount('3100', 'Capital',   'equity', 'credit');
+        $bldId  = $this->makeAccount('1120', 'Buildings', 'asset',  'debit');
+        $accId  = $this->makeAccount('1140', 'Accumulated Depreciation', 'asset', 'credit');
+        $expId  = $this->makeAccount('6400', 'Depreciation Expense', 'expense', 'debit');
+
+        $this->postEntry('2025-01-02', [[$bankId, 1000, 0], [$capId, 0, 1000]]);
+        $this->postEntry('2025-01-03', [[$bldId, 600, 0], [$bankId, 0, 600]]);
+        $this->postEntry('2025-01-31', [[$expId, 100, 0], [$accId, 0, 100]]);
+
+        $result = $this->svc->balanceSheet($this->companyId, '2025-01-31');
+
+        // 400 bank + 600 buildings − 100 accumulated depreciation = 900
+        $this->assertEquals(900.00, $result['total_assets']);
+        $this->assertTrue($result['balanced']);
+        $acc = collect($result['assets'])->firstWhere('code', '1140');
+        $this->assertEquals(-100.00, $acc['balance']);
+    }
+
+    // ── G20c: Group header totals follow parent_id, not code prefix ───────
+
+    /** @test */
+    public function balance_sheet_group_header_rolls_up_children_by_parent_id(): void
+    {
+        $groupId = $this->makeAccount('1100', 'Fixed Assets', 'asset', 'debit');
+        DB::table('accounts')->where('id', $groupId)->update(['allow_direct_posting' => 0]);
+        $bldId = $this->makeAccount('1120', 'Buildings', 'asset', 'debit');
+        DB::table('accounts')->where('id', $bldId)->update(['parent_id' => $groupId]);
+        $capId = $this->makeAccount('3100', 'Capital', 'equity', 'credit');
+
+        $this->postEntry('2025-01-03', [[$bldId, 600, 0], [$capId, 0, 600]]);
+
+        $result = $this->svc->balanceSheet($this->companyId, '2025-01-31');
+
+        $header = collect($result['assets'])->firstWhere('code', '1100');
+        $this->assertEquals(600.00, $header['balance']);
+        $this->assertSame(0, $header['depth']);
+        $this->assertSame(1, collect($result['assets'])->firstWhere('code', '1120')['depth']);
+        $this->assertEquals(600.00, $result['total_assets']);
+    }
+
     // ── G21: Equity line appears in the equity section ────────────────────
 
     /** @test */

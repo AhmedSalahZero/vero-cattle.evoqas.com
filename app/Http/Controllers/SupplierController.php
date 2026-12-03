@@ -255,7 +255,8 @@ class SupplierController extends Controller
     private function validateSupplier(Request $request, ?int $ignoreId = null): array
     {
         $validated = $request->validate([
-            'company_id'          => 'sometimes|exists:companies,id',
+            // company_id is derived server-side (resolveCompanyId) — never trusted from the form
+            'company_id'          => 'nullable',
             // Bilingual name pair — both nullable (§5.3)
             'name_en'             => 'nullable|string|max:255',
             'name_ar'             => 'nullable|string|max:255',
@@ -263,7 +264,7 @@ class SupplierController extends Controller
             'code'                => [
                 'nullable', 'string', 'max:50',
                 Rule::unique('suppliers', 'code')
-                    ->where('company_id', request()->input('company_id', auth()->user()->company_id))
+                    ->where('company_id', $this->resolveCompanyId($request))
                     ->ignore($ignoreId),
             ],
             'type'                => 'required|in:animal,feed,medicine,equipment,other',

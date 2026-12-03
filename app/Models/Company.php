@@ -56,4 +56,17 @@ class Company extends Model
     {
         return $this->hasMany(User::class);
     }
+
+    // ── Products (Financial Studio platform layer) ────────────────
+    // One row per product the company subscribed to (ERP, Analysis & Planning).
+    public function products()
+    {
+        return $this->hasMany(CompanyProduct::class);
+    }
+
+    // Analysis & Planning settings (data source, ERP start date).
+    public function apSetting()
+    {
+        return $this->hasOne(ApSetting::class);
+    }
 }

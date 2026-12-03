@@ -192,6 +192,28 @@ class FeedConsumptionController extends Controller
             'rows.*.qty_kg' => 'required|numeric|min:0.001',
         ]);
 
+        // ── Step 4b: Duplicate warning ────────────────────────────
+        // Feeding the same lot with the same item twice on one day is allowed (morning and
+        // evening feeds), but it is also the classic double-entry mistake that doubles the feed
+        // cost. The first save is refused with a clear message; the screen asks the user to
+        // confirm and re-sends with confirm_duplicate = true.
+        if (!$request->boolean('confirm_duplicate')) {
+            $masterIds = collect($request->rows)->pluck('inventory_item_id')->map(fn ($v) => (int) $v)->unique()->all();
+            $dupIds = FeedConsumption::where('company_id', $companyId)
+                ->where('lot_id', $lotId)
+                ->whereDate('date', $request->date)
+                ->whereIn('inventory_item_id', $masterIds)
+                ->pluck('inventory_item_id')->unique()->all();
+
+            if ($dupIds) {
+                $names = InventoryItem::whereIn('id', $dupIds)->get(['name_en', 'name_ar'])
+                    ->map(fn ($i) => $i->name_en ?: $i->name_ar)->implode(', ');
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'duplicate' => __('messages.feed_duplicate_warning', ['items' => $names, 'date' => $request->date]),
+                ]);
+            }
+        }
+
         // ── Step 5: All rows inside one atomic transaction ────────
         DB::transaction(function () use ($request, $companyId, $authUser, $lot, $lotId, $animalIds, $headCount) {
 
@@ -223,6 +245,8 @@ class FeedConsumptionController extends Controller
                         "rows.{$index}.qty_kg" => __('validation.feed.insufficient_stock', [
                             'item'      => $masterItem?->name_en ?? $masterItem?->name_ar,
                             'available' => $stockRow->qty_on_hand,
+                            'required'  => $qtyKg,
+                            'location'  => $stockRow->location?->display_label ?? '',
                         ]),
                     ]);
                 }

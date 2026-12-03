@@ -296,14 +296,14 @@ const stats = computed(() => {
 
                               <!-- PO ref / Date / Type badge -->
                                 <td style="padding:.75rem 1rem">
-                                    <div style="font-weight:700;color:var(--cv-amber);font-size:.8rem">
+                                    <div style="font-weight:700;color: var(--cv-amber-text);font-size:.8rem">
                                         {{ rec.po_reference || ('#' + rec.id) }}
                                     </div>
                                     <div style="font-size:.68rem;color:var(--cv-text-muted);margin-top:2px">
                                         {{ rec.date }}
                                     </div>
                                     <span :style="rec.po_type === 'inventory'
-                                        ? 'font-size:.62rem;font-weight:600;color:var(--cv-amber);background:var(--cv-amber-light);border:1px solid var(--cv-amber-border);padding:1px 6px;border-radius:4px;display:inline-block;margin-top:3px'
+                                        ? 'font-size:.62rem;font-weight:600;color: var(--cv-amber-text);background:var(--cv-amber-light);border:1px solid var(--cv-amber-border);padding:1px 6px;border-radius:4px;display:inline-block;margin-top:3px'
                                         : 'font-size:.62rem;font-weight:600;color:var(--cv-green-bright);background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.25);padding:1px 6px;border-radius:4px;display:inline-block;margin-top:3px'">
                                         {{ rec.po_type === 'inventory'
                                             ? (lang === 'ar' ? 'مخزون' : 'Inventory')
@@ -372,7 +372,7 @@ const stats = computed(() => {
 
                                 <!-- Due date -->
                                 <td style="padding:.75rem 1rem;white-space:nowrap">
-                                    <span v-if="rec.due_date" style="color:var(--cv-amber);font-size:.75rem">{{ rec.due_date }}</span>
+                                    <span v-if="rec.due_date" style="color: var(--cv-amber-text);font-size:.75rem">{{ rec.due_date }}</span>
                                     <span v-else style="color:var(--cv-text-muted)">—</span>
                                 </td>
 

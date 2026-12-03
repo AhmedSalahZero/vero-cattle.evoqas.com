@@ -952,7 +952,7 @@ const t = computed(() => lang.value === 'ar' ? {
 .cv-required { color: var(--cv-danger-text); }
 .cv-error    { font-size: 0.75rem; color: var(--cv-danger-text); margin-top: 0.25rem; }
 .cv-hint     { font-size: 0.72rem; color: var(--cv-text-muted); margin-top: 0.25rem; }
-.text-amber  { color: var(--cv-amber) !important; }
+.text-amber  { color: var(--cv-amber-text) !important; }
 
 /* ── Input with badge overlay ─────────────────────────────────── */
 .cv-input-with-badge { position: relative; }
@@ -973,7 +973,7 @@ const t = computed(() => lang.value === 'ar' ? {
     pointer-events: all;
     cursor: pointer;
     background: rgba(245,158,11,0.15);
-    color: var(--cv-amber);
+    color: var(--cv-amber-text);
     border: none;
 }
 
@@ -986,7 +986,7 @@ const t = computed(() => lang.value === 'ar' ? {
     font-weight: 500;
 }
 .stock-ok           { background: rgba(16,185,129,0.12); color: var(--cv-green-bright); }
-.stock-low          { background: rgba(245,158,11,0.12); color: var(--cv-amber); }
+.stock-low          { background: rgba(245,158,11,0.12); color: var(--cv-amber-text); }
 .stock-insufficient { background: rgba(239,68,68,0.12);  color: var(--cv-danger-text); }
 .stock-empty        { background: rgba(239,68,68,0.12);  color: var(--cv-danger-text); }
 
@@ -1072,7 +1072,7 @@ const t = computed(() => lang.value === 'ar' ? {
 .preview-dose { color: var(--cv-blue-text); font-weight: 700; margin-inline-start: 0.25rem; }
 .type-treatment { border-color: var(--cv-danger-text); color: var(--cv-danger-text); background: rgba(239,68,68,0.1); }
 .type-vet_visit { border-color: var(--cv-blue-text);   color: var(--cv-blue-text);   background: rgba(59,130,246,0.1); }
-.type-surgery   { border-color: var(--cv-amber);       color: var(--cv-amber);       background: rgba(245,158,11,0.1); }
+.type-surgery   { border-color: var(--cv-amber);       color: var(--cv-amber-text);       background: rgba(245,158,11,0.1); }
 .type-other     { border-color: var(--cv-green-bright);color: var(--cv-green-bright);background: rgba(16,185,129,0.1); }
 
 /* ── Info box ─────────────────────────────────────────────────── */
@@ -1097,7 +1097,7 @@ const t = computed(() => lang.value === 'ar' ? {
 
 /* ── Badges ───────────────────────────────────────────────────── */
 .badge-green  { background: rgba(16,185,129,0.15); color: var(--cv-green-bright); }
-.badge-amber  { background: rgba(245,158,11,0.15); color: var(--cv-amber); }
+.badge-amber  { background: rgba(245,158,11,0.15); color: var(--cv-amber-text); }
 .badge-danger { background: rgba(239,68,68,0.15);  color: var(--cv-danger-text); }
 
 /* ── Spinner ──────────────────────────────────────────────────── */

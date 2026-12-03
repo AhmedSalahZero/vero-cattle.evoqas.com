@@ -525,7 +525,7 @@ function statusLabel(status) {
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--cv-amber);
+    color: var(--cv-amber-text);
     margin-bottom: 0.2rem;
 }
 
@@ -760,7 +760,7 @@ function statusLabel(status) {
 }
 
 .days-ok      { background: color-mix(in srgb, var(--cv-green-bright) 15%, transparent); color: var(--cv-green-bright); }
-.days-soon    { background: color-mix(in srgb, var(--cv-amber) 15%, transparent); color: var(--cv-amber); }
+.days-soon    { background: color-mix(in srgb, var(--cv-amber) 15%, transparent); color: var(--cv-amber-text); }
 .days-overdue { background: color-mix(in srgb, var(--cv-danger-text) 15%, transparent); color: var(--cv-danger-text); }
 
 /* ── Card footer ─────────────────────────────────────────────── */
@@ -877,7 +877,7 @@ function statusLabel(status) {
 
 .modal-warning-note {
     margin-top: 0.5rem;
-    color: var(--cv-amber);
+    color: var(--cv-amber-text);
     font-size: 0.8rem;
 }
 
@@ -936,7 +936,7 @@ function statusLabel(status) {
 
 .cv-action-btn svg { width: 0.9rem; height: 0.9rem; }
 
-.cv-action-btn-amber:hover { background: color-mix(in srgb, var(--cv-amber) 15%, transparent); color: var(--cv-amber); border-color: var(--cv-amber); }
+.cv-action-btn-amber:hover { background: color-mix(in srgb, var(--cv-amber) 15%, transparent); color: var(--cv-amber-text); border-color: var(--cv-amber); }
 .cv-action-btn-danger:hover { background: color-mix(in srgb, var(--cv-danger-text) 15%, transparent); color: var(--cv-danger-text); border-color: var(--cv-danger-text); }
 
 /* ── Inputs ──────────────────────────────────────────────────── */

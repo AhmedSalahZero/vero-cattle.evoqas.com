@@ -8,6 +8,9 @@ export default defineConfig({
             input: [
         'resources/css/app.css',
         'resources/js/app.js',
+        // Cattle Analysis & Planning has its own look and its own script
+        'resources/css/financial-studio.css',
+        'resources/js/analysis.js',
          ],
             refresh: true,
         }),

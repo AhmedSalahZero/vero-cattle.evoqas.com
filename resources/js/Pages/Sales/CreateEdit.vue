@@ -466,7 +466,7 @@ const allEligibleSelected = computed(() => {
 					<div class="cv-card p-5">
 						<div class="cv-section-title mb-4 flex items-center gap-2">
 							<span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold"
-								style="background:var(--cv-amber-light);color:var(--cv-amber);border:1px solid var(--cv-amber-border)">
+								style="background:var(--cv-amber-light);color: var(--cv-amber-text);border:1px solid var(--cv-amber-border)">
 								{{ lang === 'ar' ? '١' : '1' }}
 							</span>
 							{{ lang === 'ar' ? 'بيانات الفاتورة' : 'Invoice Details' }}

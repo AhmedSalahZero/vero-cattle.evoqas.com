@@ -137,6 +137,8 @@ const moduleLabels = {
     analytics:        { en: 'Analytical Reports',           ar: ' التقارير التحليلية' },
     settings:         { en: 'Settings',          ar: 'الإعدادات' },
     tasks:            { en: 'Tasks',             ar: 'المهام' },
+    analysis:         { en: 'Analysis & Planning', ar: 'التحليل والتخطيط' },
+    financial_studies: { en: 'Financial Studies', ar: 'الدراسات المالية' },
 }
 
 // Module groups for visual separation
@@ -148,6 +150,7 @@ const moduleGroups = [
     { label: 'Operations', labelAr: 'العمليات', modules: ['procurement', 'slaughter', 'sales'] },
     { label: 'Accounting', labelAr: 'المحاسبة', modules: ['accounts', 'journal_entries', 'ap_invoices', 'ar_invoices', 'payments', 'fx_rates', 'fiscal_years' ] },
     { label: 'Reports & Other', labelAr: 'التقارير وأخرى', modules: ['bank_statements','statements','reports', 'analytics','budgets', 'settings', 'tasks'] },
+    { label: 'Analysis & Planning', labelAr: 'التحليل والتخطيط', modules: ['analysis', 'financial_studies'] },
 ]
 
 function isRowAllChecked(module) {
@@ -226,6 +229,13 @@ function submit() {
 }
 
 // ── Farm toggle ───────────────────────────────────────────────────
+// only the farms of the company the user belongs to (a Super Admin receives every company's farms)
+const companyFarms = computed(() => props.farms.filter((f) => Number(f.company_id) === Number(form.company_id)))
+watch(() => form.company_id, () => {
+    const ok = new Set(companyFarms.value.map((f) => f.id))
+    form.farm_ids = form.farm_ids.filter((id) => ok.has(id))
+})
+
 function toggleFarm(farmId) {
     const idx = form.farm_ids.indexOf(farmId)
     if (idx === -1) form.farm_ids = [...form.farm_ids, farmId]
@@ -580,7 +590,7 @@ const roleOptions = ['Company Admin', 'Farm Manager', 'Veterinarian', 'Feed Mana
                     </div>
 
                    <!-- ╔══ SECTION 5 — Farm Access ════════════════╗ -->
-                    <div v-if="farms.length > 0" class="form-section">
+                    <div v-if="companyFarms.length > 0" class="form-section">
                         <div class="section-head">
                             <div class="section-num">5</div>
                             <div>
@@ -589,7 +599,7 @@ const roleOptions = ['Company Admin', 'Farm Manager', 'Veterinarian', 'Feed Mana
                             </div>
                         </div>
                         <div class="farm-grid">
-                            <div v-for="farm in farms" :key="farm.id"
+                            <div v-for="farm in companyFarms" :key="farm.id"
                                 class="farm-check-card"
                                 :class="form.farm_ids.includes(farm.id) ? 'farm-card-active' : ''"
                                 @click="toggleFarm(farm.id)">
@@ -609,7 +619,7 @@ const roleOptions = ['Company Admin', 'Farm Manager', 'Veterinarian', 'Feed Mana
                     <!-- ╔══ SECTION 6 — Security ══════════════════╗ -->
                     <div class="form-section">
                         <div class="section-head">
-                            <div class="section-num">{{ farms.length > 0 ? 6 : 5 }}</div>
+                            <div class="section-num">{{ companyFarms.length > 0 ? 6 : 5 }}</div>
                             <div>
                                 <h2 class="section-title">Security</h2>
                                 <p class="section-sub">{{ isEdit ? 'Leave blank to keep current password' : 'Set a strong password' }}</p>
@@ -656,7 +666,7 @@ const roleOptions = ['Company Admin', 'Farm Manager', 'Veterinarian', 'Feed Mana
                     <!-- ╔══ SECTION 7 — Preferences & Status ════════╗ -->
                     <div class="form-section">
                         <div class="section-head">
-                            <div class="section-num">{{ farms.length > 0 ? 7 : 6 }}</div>
+                            <div class="section-num">{{ companyFarms.length > 0 ? 7 : 6 }}</div>
                             <div>
                                 <h2 class="section-title">Preferences &amp; Status</h2>
                                 <p class="section-sub">Language, theme and activation</p>
@@ -741,14 +751,14 @@ const roleOptions = ['Company Admin', 'Farm Manager', 'Veterinarian', 'Feed Mana
 <style scoped>
 /* ── Shell ───────────────────────────────────────────────────── */
 .pg-shell { min-height: 100vh; background-color: var(--cv-bg); }
-.eyebrow-crumb { font-size: 0.625rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cv-amber); }
+.eyebrow-crumb { font-size: 0.625rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cv-amber-text); }
 .crumb-link { font-size: 0.8125rem; color: var(--cv-text-muted); text-decoration: none; transition: color 0.15s; }
 .crumb-link:hover { color: var(--cv-text-secondary); }
 
 /* ── Hero ────────────────────────────────────────────────────── */
 .pg-hero {
     position: relative; overflow: hidden;
-    background: linear-gradient(135deg, #0A3A1E 0%, #155C30 55%, #1A6B3A 100%);
+    background: var(--cv-hero-grad);
     border-bottom: 1px solid rgba(255,255,255,0.07);
 }
 .pg-hero-glow {
@@ -766,14 +776,14 @@ const roleOptions = ['Company Admin', 'Farm Manager', 'Veterinarian', 'Feed Mana
 .hero-avatar { width: 3.5rem; height: 3.5rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; border: 2px solid rgba(255,255,255,0.2); }
 .avatar-default { background: rgba(255,255,255,0.12); }
 .avatar-initials-hero { font-size: 1rem; font-weight: 800; color: white; }
-.hero-eyebrow { font-size: 0.625rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #4DBF7A; margin-bottom: 0.25rem; }
+.hero-eyebrow { font-size: 0.625rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--cv-green-bright); margin-bottom: 0.25rem; }
 .hero-title { font-size: 1.5rem; font-weight: 800; color: #ffffff; line-height: 1.15; letter-spacing: -0.015em; }
 .hero-sub { font-size: 0.8125rem; color: rgba(255,255,255,0.5); margin-top: 0.2rem; }
 
 .hero-role-chip { display: inline-flex; align-items: center; font-size: 0.6875rem; font-weight: 700; padding: 0.175rem 0.5rem; border-radius: 5px; border: 1px solid; margin-top: 0.3rem; }
-.role-chip-green { background: rgba(26,107,58,0.25); color: #4DBF7A; border-color: rgba(77,191,122,0.3); }
+.role-chip-green { background: rgba(26,107,58,0.25); color: var(--cv-green-bright); border-color: rgba(77,191,122,0.3); }
 .role-chip-blue  { background: rgba(29,111,164,0.2);  color: #6BAED6; border-color: rgba(107,174,214,0.3); }
-.role-chip-amber { background: rgba(232,131,10,0.2);  color: #F5A623; border-color: rgba(245,166,35,0.3); }
+.role-chip-amber { background: rgba(232,131,10,0.2);  color: var(--cv-amber-text); border-color: rgba(245,166,35,0.3); }
 .role-chip-muted { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.5); border-color: rgba(255,255,255,0.15); }
 
 .hero-perm-chip {
@@ -786,8 +796,8 @@ const roleOptions = ['Company Admin', 'Farm Manager', 'Veterinarian', 'Feed Mana
 
 /* ── Quota ───────────────────────────────────────────────────── */
 .quota-full-alert { display: flex; align-items: flex-start; gap: 1rem; padding: 1.125rem 1.25rem; margin-bottom: 1.25rem; background: rgba(192,57,43,0.06); border: 1.5px solid rgba(192,57,43,0.25); border-radius: 12px; }
-.quota-alert-icon { width: 2.5rem; height: 2.5rem; border-radius: 10px; flex-shrink: 0; background: rgba(192,57,43,0.1); border: 1px solid rgba(192,57,43,0.25); display: flex; align-items: center; justify-content: center; color: #C0392B; }
-.quota-alert-title { font-size: 0.9375rem; font-weight: 800; color: #C0392B; margin-bottom: 0.25rem; }
+.quota-alert-icon { width: 2.5rem; height: 2.5rem; border-radius: 10px; flex-shrink: 0; background: rgba(192,57,43,0.1); border: 1px solid rgba(192,57,43,0.25); display: flex; align-items: center; justify-content: center; color: var(--cv-danger-text); }
+.quota-alert-title { font-size: 0.9375rem; font-weight: 800; color: var(--cv-danger-text); margin-bottom: 0.25rem; }
 .quota-alert-sub { font-size: 0.8125rem; color: var(--cv-text-secondary); line-height: 1.5; }
 
 /* ── Form stack ──────────────────────────────────────────────── */
@@ -802,9 +812,9 @@ const roleOptions = ['Company Admin', 'Farm Manager', 'Veterinarian', 'Feed Mana
 .field { display: flex; flex-direction: column; gap: 0; }
 .field-label { display: block; font-size: 0.75rem; font-weight: 600; color: var(--cv-text-secondary); margin-bottom: 0.375rem; }
 .field-label-note { font-size: 0.6875rem; font-weight: 500; color: var(--cv-text-muted); margin-left: 0.5rem; }
-.req { color: #C0392B; margin-left: 2px; }
+.req { color: var(--cv-danger-text); margin-left: 2px; }
 .field-hint { font-size: 0.6875rem; color: var(--cv-text-muted); margin-top: 0.3rem; }
-.field-error { font-size: 0.6875rem; color: #C0392B; margin-top: 0.3rem; display: flex; align-items: center; gap: 0.25rem; }
+.field-error { font-size: 0.6875rem; color: var(--cv-danger-text); margin-top: 0.3rem; display: flex; align-items: center; gap: 0.25rem; }
 
 .finput, .fselect {
     background: var(--cv-bg-card-alt); border: 1.5px solid var(--cv-border-input);
@@ -824,7 +834,7 @@ const roleOptions = ['Company Admin', 'Farm Manager', 'Veterinarian', 'Feed Mana
 .avatar-preview-box { width: 4rem; height: 4rem; border-radius: 50%; flex-shrink: 0; border: 1.5px dashed var(--cv-border-md); background: var(--cv-bg-card-alt); display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--cv-text-muted); }
 .btn-upload { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.8125rem; font-weight: 600; cursor: pointer; background: rgba(26,107,58,0.08); color: #1A6B3A; border: 1px solid rgba(26,107,58,0.22); padding: 0.5rem 0.875rem; border-radius: 8px; transition: all 0.15s; }
 .btn-upload:hover { background: rgba(26,107,58,0.16); }
-.btn-remove-avatar { display: inline-flex; font-size: 0.8125rem; font-weight: 600; cursor: pointer; color: #C0392B; background: transparent; border: none; padding: 0.5rem 0.625rem; margin-left: 0.375rem; transition: opacity 0.15s; }
+.btn-remove-avatar { display: inline-flex; font-size: 0.8125rem; font-weight: 600; cursor: pointer; color: var(--cv-danger-text); background: transparent; border: none; padding: 0.5rem 0.625rem; margin-left: 0.375rem; transition: opacity 0.15s; }
 .btn-remove-avatar:hover { opacity: 0.7; }
 
 /* ── Permission matrix ───────────────────────────────────────── */
@@ -843,7 +853,7 @@ const roleOptions = ['Company Admin', 'Farm Manager', 'Veterinarian', 'Feed Mana
 }
 .template-btn:hover { border-color: var(--cv-border-md); color: var(--cv-text-primary); }
 .template-btn-active { background: rgba(26,107,58,0.1); border-color: rgba(26,107,58,0.4); color: #1A6B3A; }
-.template-btn-clear { border-color: rgba(192,57,43,0.25); color: #C0392B; }
+.template-btn-clear { border-color: rgba(192,57,43,0.25); color: var(--cv-danger-text); }
 .template-btn-clear:hover { background: rgba(192,57,43,0.08); }
 .template-btn-all { border-color: rgba(29,111,164,0.25); color: var(--cv-blue-text); }
 .template-btn-all:hover { background: rgba(29,111,164,0.08); }
@@ -912,8 +922,8 @@ const roleOptions = ['Company Admin', 'Farm Manager', 'Veterinarian', 'Feed Mana
 .perm-check:hover { border-color: var(--cv-border-md); }
 .perm-check-view   { background: rgba(26,107,58,0.12);  border-color: rgba(26,107,58,0.45);  color: #1A6B3A; }
 .perm-check-create { background: rgba(29,111,164,0.12); border-color: rgba(29,111,164,0.45); color: #2B8FC5; }
-.perm-check-edit   { background: rgba(232,131,10,0.12); border-color: rgba(232,131,10,0.45); color: #C46D08; }
-.perm-check-delete { background: rgba(192,57,43,0.12);  border-color: rgba(192,57,43,0.45);  color: #C0392B; }
+.perm-check-edit   { background: rgba(232,131,10,0.12); border-color: rgba(232,131,10,0.45); color: var(--cv-amber-text); }
+.perm-check-delete { background: rgba(192,57,43,0.12);  border-color: rgba(192,57,43,0.45);  color: var(--cv-danger-text); }
 
 .perm-all-col { display: flex; align-items: center; justify-content: center; }
 .perm-row-toggle {
@@ -923,7 +933,7 @@ const roleOptions = ['Company Admin', 'Farm Manager', 'Veterinarian', 'Feed Mana
     align-items: center; justify-content: center; transition: all 0.12s;
 }
 .perm-row-toggle:hover { border-color: rgba(26,107,58,0.4); color: #1A6B3A; }
-.row-toggle-on { background: rgba(192,57,43,0.08); border-color: rgba(192,57,43,0.35); color: #C0392B; }
+.row-toggle-on { background: rgba(192,57,43,0.08); border-color: rgba(192,57,43,0.35); color: var(--cv-danger-text); }
 
 .perm-summary {
     display: flex; align-items: center; gap: 0.625rem;
@@ -955,7 +965,7 @@ const roleOptions = ['Company Admin', 'Farm Manager', 'Veterinarian', 'Feed Mana
 .pw-meter-fill { height: 100%; border-radius: 9999px; transition: width 0.3s ease; }
 .pw-weak { background: #E74C3C; } .pw-fair { background: #F5A623; } .pw-good { background: #3498DB; } .pw-strong { background: #1A6B3A; }
 .pw-label { font-size: 0.6875rem; font-weight: 700; min-width: 3rem; text-align: end; }
-.pw-label-weak { color: #C0392B; } .pw-label-fair { color: #C46D08; } .pw-label-good { color: #2980B9; } .pw-label-strong { color: #1A6B3A; }
+.pw-label-weak { color: var(--cv-danger-text); } .pw-label-fair { color: var(--cv-amber-text); } .pw-label-good { color: #2980B9; } .pw-label-strong { color: #1A6B3A; }
 
 /* ── Mode toggle ─────────────────────────────────────────────── */
 .mode-toggle { display: flex; gap: 0.625rem; flex-wrap: wrap; }

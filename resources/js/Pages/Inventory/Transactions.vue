@@ -256,7 +256,7 @@ const isOperationalCategory = computed(() =>
 const typeConfig = computed(() => ({
     receipt:      { label: lang.value==='ar'?'استلام':'Receipt',       color:'var(--cv-green-bright)', sign:'+' },
     consumption:  { label: lang.value==='ar'?'استهلاك':'Consumption',  color:'var(--cv-danger-text)',  sign:'-' },
-    adjustment:   { label: lang.value==='ar'?'تسوية':'Adjustment',     color:'var(--cv-amber)',         sign:'±' },
+    adjustment:   { label: lang.value==='ar'?'تسوية':'Adjustment',     color: 'var(--cv-amber-text)',         sign:'±' },
     transfer_in:  { label: lang.value==='ar'?'تحويل وارد':'Transfer In', color:'var(--cv-blue-text)', sign:'+' },
     transfer_out: { label: lang.value==='ar'?'تحويل صادر':'Transfer Out',color:'var(--cv-text-muted)',sign:'-' },
     mix_out:      { label: lang.value==='ar'?'صرف للخلط':'Mix Out',        color:'var(--cv-danger-text)',  sign:'-' },
@@ -384,7 +384,7 @@ const t = computed(() => lang.value === 'ar' ? {
                         <path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/>
                     </svg>
                     <div style="flex:1;min-width:0">
-                        <div style="font-size:.8rem;font-weight:700;color:var(--cv-amber)">
+                        <div style="font-size:.8rem;font-weight:700;color: var(--cv-amber-text)">
                             {{ lang === 'ar' ? 'استلام بضاعة من أمر شراء' : 'Receiving against PO' }}
                             <span style="margin-inline-start:.35rem">{{ po.po_reference || ('#' + po.id) }}</span>
                         </div>
@@ -421,7 +421,7 @@ const t = computed(() => lang.value === 'ar' ? {
                             <strong style="color:var(--cv-blue-text)">{{ line.qty_ordered }}</strong>
                             &nbsp;·&nbsp;
                             {{ lang === 'ar' ? 'مستلم:' : 'Received:' }}
-                            <strong :style="line.line_status === 'fully_received' ? 'color:var(--cv-green-bright)' : 'color:var(--cv-amber)'">{{ line.qty_received }}</strong>
+                            <strong :style="line.line_status === 'fully_received' ? 'color:var(--cv-green-bright)' : 'color: var(--cv-amber-text)'">{{ line.qty_received }}</strong>
                             &nbsp;·&nbsp;
                             {{ lang === 'ar' ? 'متبقي:' : 'Remaining:' }}
                             <strong style="color:var(--cv-text-primary)">{{ line.remaining_qty }}</strong>
@@ -908,7 +908,7 @@ const t = computed(() => lang.value === 'ar' ? {
 .chip-danger { border-color:var(--cv-danger-text); }
 .chip-danger .chip-qty { color:var(--cv-danger-text); }
 .chip-amber  { border-color:var(--cv-amber); }
-.chip-amber .chip-qty  { color:var(--cv-amber); }
+.chip-amber .chip-qty  { color: var(--cv-amber-text); }
 
 /* Ledger */
 .tx-ledger { border:1px solid var(--cv-border-muted); border-radius:10px; overflow:hidden; }
@@ -966,7 +966,7 @@ const t = computed(() => lang.value === 'ar' ? {
 /* ── Action buttons in ledger rows ───────────────────────────── */
 .tx-actions { display:flex; gap:4px; align-items:center; }
 .tx-action-btn { display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:6px; border:1px solid var(--cv-border-muted); background:transparent; cursor:pointer; transition:all 0.15s; color:var(--cv-text-muted); }
-.tx-action-btn:hover { border-color:var(--cv-amber); color:var(--cv-amber); background:color-mix(in srgb,var(--cv-amber) 8%,transparent); }
+.tx-action-btn:hover { border-color:var(--cv-amber); color: var(--cv-amber-text); background:color-mix(in srgb,var(--cv-amber) 8%,transparent); }
 .tx-action-reverse:hover { border-color:var(--cv-danger-text); color:var(--cv-danger-text); background:color-mix(in srgb,var(--cv-danger-text) 8%,transparent); }
 .tx-action-edit:hover { border-color:var(--cv-blue-text); color:var(--cv-blue-text); background:color-mix(in srgb,var(--cv-blue-text) 8%,transparent); }
 
@@ -980,22 +980,22 @@ const t = computed(() => lang.value === 'ar' ? {
 
 /* ── 📌 InventoryReceiptAccrual — Accrual Warning Panel ──────── */
 .accrual-panel { border:1px solid color-mix(in srgb,var(--cv-amber) 35%,transparent); border-radius:10px; overflow:hidden; background:color-mix(in srgb,var(--cv-amber) 6%,var(--cv-bg-card)); }
-.accrual-panel-header { display:flex; align-items:center; gap:0.6rem; padding:0.65rem 1rem; background:color-mix(in srgb,var(--cv-amber) 12%,transparent); color:var(--cv-amber); font-weight:600; font-size:0.85rem; border-bottom:1px solid color-mix(in srgb,var(--cv-amber) 20%,transparent); }
+.accrual-panel-header { display:flex; align-items:center; gap:0.6rem; padding:0.65rem 1rem; background:color-mix(in srgb,var(--cv-amber) 12%,transparent); color: var(--cv-amber-text); font-weight:600; font-size:0.85rem; border-bottom:1px solid color-mix(in srgb,var(--cv-amber) 20%,transparent); }
 .accrual-rows { padding:0.25rem 0; }
 .accrual-row { display:flex; align-items:center; gap:0.75rem; padding:0.5rem 1rem; border-bottom:1px solid var(--cv-border-muted); font-size:0.82rem; }
 .accrual-row:last-of-type { border-bottom:none; }
 .accrual-supplier { flex:1; color:var(--cv-text-primary); font-weight:500; }
-.accrual-badge-pill { background:color-mix(in srgb,var(--cv-amber) 15%,transparent); color:var(--cv-amber); border-radius:99px; padding:1px 8px; font-size:0.73rem; font-weight:600; white-space:nowrap; }
+.accrual-badge-pill { background:color-mix(in srgb,var(--cv-amber) 15%,transparent); color: var(--cv-amber-text); border-radius:99px; padding:1px 8px; font-size:0.73rem; font-weight:600; white-space:nowrap; }
 .accrual-oldest { color:var(--cv-text-muted); font-size:0.75rem; white-space:nowrap; }
 .accrual-amount { color:var(--cv-blue-text); font-weight:700; min-width:100px; text-align:end; }
-.accrual-total-row { display:flex; justify-content:space-between; padding:0.6rem 1rem; font-weight:700; font-size:0.85rem; color:var(--cv-amber); border-top:1px solid color-mix(in srgb,var(--cv-amber) 20%,transparent); }
+.accrual-total-row { display:flex; justify-content:space-between; padding:0.6rem 1rem; font-weight:700; font-size:0.85rem; color: var(--cv-amber-text); border-top:1px solid color-mix(in srgb,var(--cv-amber) 20%,transparent); }
 
 /* ── Accrual info note inside modal ─────────────────────────── */
-.accrual-info-note { display:flex; align-items:flex-start; gap:0.4rem; padding:0.45rem 0.65rem; margin-top:0.4rem; background:color-mix(in srgb,var(--cv-amber) 10%,var(--cv-bg-card)); border:1px solid color-mix(in srgb,var(--cv-amber) 25%,transparent); border-radius:6px; color:var(--cv-amber); font-size:0.75rem; line-height:1.4; }
+.accrual-info-note { display:flex; align-items:flex-start; gap:0.4rem; padding:0.45rem 0.65rem; margin-top:0.4rem; background:color-mix(in srgb,var(--cv-amber) 10%,var(--cv-bg-card)); border:1px solid color-mix(in srgb,var(--cv-amber) 25%,transparent); border-radius:6px; color: var(--cv-amber-text); font-size:0.75rem; line-height:1.4; }
 
 /* ── Supplier column in ledger ───────────────────────────────── */
 .tx-supplier { font-size:0.78rem; }
-.tx-accrual-badge { display:inline-block; margin-top:2px; padding:1px 6px; border-radius:4px; font-size:0.68rem; font-weight:600; background:color-mix(in srgb,var(--cv-amber) 15%,transparent); color:var(--cv-amber); }
+.tx-accrual-badge { display:inline-block; margin-top:2px; padding:1px 6px; border-radius:4px; font-size:0.68rem; font-weight:600; background:color-mix(in srgb,var(--cv-amber) 15%,transparent); color: var(--cv-amber-text); }
 .tx-matched-badge { display:inline-block; margin-top:2px; padding:1px 6px; border-radius:4px; font-size:0.68rem; font-weight:600; background:color-mix(in srgb,var(--cv-green-bright) 15%,transparent); color:var(--cv-green-bright); }
 .tx-row-accrued { background:color-mix(in srgb,var(--cv-amber) 4%,transparent); }
 .tx-row-accrued:hover { background:color-mix(in srgb,var(--cv-amber) 8%,transparent); }

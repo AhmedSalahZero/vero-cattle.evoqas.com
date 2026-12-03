@@ -574,7 +574,7 @@ function avatarGrad(c) { return gradients[(c.id ?? 0) % gradients.length] }
 /* ── Hero ───────────────────────────────────────────────────────── */
 .pg-hero {
     position: relative; overflow: hidden;
-    background: linear-gradient(135deg, #0A3A1E 0%, #155C30 55%, #1A6B3A 100%);
+    background: var(--cv-hero-grad);
     border-bottom: 1px solid rgba(255,255,255,0.07);
 }
 .pg-hero-glow {
@@ -592,7 +592,7 @@ function avatarGrad(c) { return gradients[(c.id ?? 0) % gradients.length] }
 .hero-eyebrow {
     font-size: 0.625rem; font-weight: 700;
     letter-spacing: 0.16em; text-transform: uppercase;
-    color: #4DBF7A; margin-bottom: 0.5rem;
+    color: var(--cv-green-bright); margin-bottom: 0.5rem;
 }
 .hero-title {
     font-size: 1.875rem; font-weight: 800;
@@ -624,7 +624,7 @@ function avatarGrad(c) { return gradients[(c.id ?? 0) % gradients.length] }
 .eyebrow-crumb {
     font-size: 0.625rem; font-weight: 700;
     letter-spacing: 0.12em; text-transform: uppercase;
-    color: var(--cv-amber);
+    color: var(--cv-amber-text);
 }
 
 /* ── Flash ──────────────────────────────────────────────────────── */
@@ -637,7 +637,7 @@ function avatarGrad(c) { return gradients[(c.id ?? 0) % gradients.length] }
     background: rgba(26,107,58,0.08); border-color: rgba(26,107,58,0.22); color: #1A6B3A;
 }
 .flash-error {
-    background: rgba(192,57,43,0.08); border-color: rgba(192,57,43,0.22); color: #C0392B;
+    background: rgba(192,57,43,0.08); border-color: rgba(192,57,43,0.22); color: var(--cv-danger-text);
 }
 
 /* ── Stat pills ─────────────────────────────────────────────────── */
@@ -771,7 +771,7 @@ function avatarGrad(c) { return gradients[(c.id ?? 0) % gradients.length] }
 }
 .chip-sa {
     font-size: 0.6875rem; font-weight: 600;
-    background: rgba(232,131,10,0.08); color: #C46D08;
+    background: rgba(232,131,10,0.08); color: var(--cv-amber-text);
     border: 1px solid rgba(232,131,10,0.22);
     padding: 0.2rem 0.55rem; border-radius: 6px;
 }
@@ -804,8 +804,8 @@ function avatarGrad(c) { return gradients[(c.id ?? 0) % gradients.length] }
 .sub-rem { font-size: 0.8125rem; font-weight: 800; white-space: nowrap; }
 .sub-rem-none     { color: var(--cv-text-muted); }
 .sub-rem-active   { color: #1A6B3A; }
-.sub-rem-expiring { color: #E8830A; }
-.sub-rem-expired  { color: #C0392B; }
+.sub-rem-expiring { color: var(--cv-amber-text); }
+.sub-rem-expired  { color: var(--cv-danger-text); }
 
 .sub-bar-track {
     height: 3px; margin-top: 0.5rem;
@@ -857,7 +857,7 @@ function avatarGrad(c) { return gradients[(c.id ?? 0) % gradients.length] }
     box-shadow: 0 2px 8px rgba(26,107,58,0.15);
 }
 .act-del {
-    background: rgba(192,57,43,0.08); color: #C0392B; border-color: rgba(192,57,43,0.22);
+    background: rgba(192,57,43,0.08); color: var(--cv-danger-text); border-color: rgba(192,57,43,0.22);
 }
 .act-del:hover {
     background: rgba(192,57,43,0.16); border-color: rgba(192,57,43,0.45);
@@ -875,7 +875,7 @@ function avatarGrad(c) { return gradients[(c.id ?? 0) % gradients.length] }
 }
 .act-copydev {
     background: rgba(232,131,10,0.1);
-    color: #c46d08;
+    color: var(--cv-amber-text);
     border-color: rgba(232,131,10,0.28);
 }
 .act-copydev:hover {
@@ -897,7 +897,7 @@ function avatarGrad(c) { return gradients[(c.id ?? 0) % gradients.length] }
     display: inline-flex; align-items: center; gap: 0.3rem;
     font-size: 0.75rem; font-weight: 700;
     padding: 0.3rem 0.7rem; border-radius: 6px;
-    background: rgba(192,57,43,0.08); color: #C0392B;
+    background: rgba(192,57,43,0.08); color: var(--cv-danger-text);
     border: 1px solid rgba(192,57,43,0.22);
     cursor: pointer; font-family: inherit;
     transition: background 0.15s;
@@ -943,13 +943,13 @@ function avatarGrad(c) { return gradients[(c.id ?? 0) % gradients.length] }
 .del-icon-wrap {
     width: 2.75rem; height: 2.75rem; border-radius: 50%;
     background: rgba(192,57,43,0.1); border: 1px solid rgba(192,57,43,0.25);
-    display: flex; align-items: center; justify-content: center; color: #C0392B;
+    display: flex; align-items: center; justify-content: center; color: var(--cv-danger-text);
     align-self: flex-start;
 }
 .copy-icon-wrap {
     background: rgba(232,131,10,0.12);
     border-color: rgba(232,131,10,0.3);
-    color: #c46d08;
+    color: var(--cv-amber-text);
 }
 .copy-confirm-btn {
     background: #e8830a;
@@ -967,7 +967,7 @@ function avatarGrad(c) { return gradients[(c.id ?? 0) % gradients.length] }
 .res-fail {
     background: rgba(192,57,43,0.1);
     border-color: rgba(192,57,43,0.3);
-    color: #C0392B;
+    color: var(--cv-danger-text);
 }
 .del-title   { font-size: 1.0625rem; font-weight: 800; color: var(--cv-text-primary); }
 .del-body    { font-size: 0.875rem; color: var(--cv-text-secondary); line-height: 1.6; }

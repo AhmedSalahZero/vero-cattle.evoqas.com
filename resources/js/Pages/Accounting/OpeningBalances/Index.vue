@@ -134,7 +134,7 @@ const totalDraft  = computed(() => props.entries.filter(e => e.status === 'draft
                 <!-- ══ EMPTY STATE ════════════════════════════════════ -->
                 <div v-if="entries.length === 0" class="cv-card" style="padding:3rem;display:flex;flex-direction:column;align-items:center;gap:1rem;text-align:center">
                     <div style="width:3.5rem;height:3.5rem;border-radius:50%;background:var(--cv-bg-card-alt);border:1px solid var(--cv-border);display:flex;align-items:center;justify-content:center">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--cv-amber)">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--cv-amber-text)">
                             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
                             <polyline points="14 2 14 8 20 8"/>
                             <line x1="16" y1="13" x2="8" y2="13"/>
@@ -196,7 +196,7 @@ const totalDraft  = computed(() => props.entries.filter(e => e.status === 'draft
                                     </div>
                                     <div style="font-size:0.72rem;color:var(--cv-text-muted);margin-top:0.1rem">
                                         {{ lang === 'ar' ? 'السنة المالية' : 'FY' }}
-                                        <span style="color:var(--cv-amber);font-weight:600;margin-inline-start:4px">
+                                        <span style="color: var(--cv-amber-text);font-weight:600;margin-inline-start:4px">
                                             {{ entry.fiscal_year?.year ?? '—' }}
                                         </span>
                                         <span
@@ -327,7 +327,7 @@ const totalDraft  = computed(() => props.entries.filter(e => e.status === 'draft
                             <div>
                                 <div style="font-size:0.875rem;font-weight:700;color:var(--cv-text-primary)">
                                     {{ lang === 'ar' ? 'السنة المالية' : 'Fiscal Year' }}
-                                    <span style="color:var(--cv-amber);margin-inline-start:4px">{{ fy.year }}</span>
+                                    <span style="color: var(--cv-amber-text);margin-inline-start:4px">{{ fy.year }}</span>
                                 </div>
                                 <div style="font-size:0.72rem;color:var(--cv-text-muted);margin-top:0.2rem">
                                     {{ fy.start_date }} → {{ fy.end_date }}
@@ -388,7 +388,7 @@ const totalDraft  = computed(() => props.entries.filter(e => e.status === 'draft
 }
 .cv-stat-card-blue .cv-stat-card-value   { color: var(--cv-blue-text); }
 .cv-stat-card-green .cv-stat-card-value  { color: var(--cv-green-bright); }
-.cv-stat-card-amber .cv-stat-card-value  { color: var(--cv-amber); }
+.cv-stat-card-amber .cv-stat-card-value  { color: var(--cv-amber-text); }
 
 /* ── Avatar ──────────────────────────────────────────────────────── */
 .ob-avatar {
@@ -400,7 +400,7 @@ const totalDraft  = computed(() => props.entries.filter(e => e.status === 'draft
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--cv-amber);
+    color: var(--cv-amber-text);
     flex-shrink: 0;
 }
 

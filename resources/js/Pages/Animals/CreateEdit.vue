@@ -488,20 +488,48 @@ const sumWeights = computed(() => {
 	return tableRows.value.reduce((acc, r) => acc + (parseFloat(r.weight) || 0), 0)
 })
 
+// 📌 METHODOLOGY REFERENCE: BulkAnimalPriceAllocation (#12, v2 — leftover piaster)
+// Whole piasters (cents) are used so the shares ALWAYS add up to the typed total:
+//   Mode A:  each animal = round(total ÷ count); the LAST animal takes what is left over
+//   Mode B:  each animal = round(total × w_i ÷ Σw); the LAST animal that has a weight takes what is left over
+// Example: 1,000 over 3 equal animals → 333.33 + 333.33 + 333.34 (not 999.99).
+function toCents(v) { return Math.round((parseFloat(v) || 0) * 100) }
+function fromCents(c) { return (c / 100).toFixed(2) }
+
+// Equal split of a total over `count` animals → array of cents
+function equalSharesCents(total, count) {
+	const cents = toCents(total)
+	if (!cents || !count || count <= 0) return Array(Math.max(count || 0, 0)).fill(0)
+	const each = Math.round(cents / count)
+	const shares = Array(count).fill(each)
+	shares[count - 1] = cents - each * (count - 1)
+	return shares
+}
+
+// Weight-proportional split → array of cents (same order as the weights)
+function weightedSharesCents(total, weights) {
+	const cents = toCents(total)
+	const sw = weights.reduce((a, w) => a + w, 0)
+	if (!cents || sw === 0) return weights.map(() => 0)
+	const shares = weights.map(w => Math.round(cents * w / sw))
+	let last = -1
+	weights.forEach((w, i) => { if (w > 0) last = i })
+	shares[last] += cents - shares.reduce((a, c) => a + c, 0)
+	return shares
+}
+
+const rowWeights = computed(() => tableRows.value.map(r => parseFloat(r.weight) || 0))
+const rowPriceShares = computed(() => weightedSharesCents(bulk.value.total_price, rowWeights.value))
+const rowFreightShares = computed(() => weightedSharesCents(bulk.value.total_freight, rowWeights.value))
+
 function rowPricePerHead(row) {
-	const total = parseFloat(bulk.value.total_price) || 0
-	const sw = sumWeights.value
-	const w = parseFloat(row.weight) || 0
-	if (sw === 0 || total === 0) return '0.00'
-	return (total * w / sw).toFixed(2)
+	const i = tableRows.value.indexOf(row)
+	return fromCents(i >= 0 ? rowPriceShares.value[i] : 0)
 }
 
 function rowFreightPerHead(row) {
-	const total = parseFloat(bulk.value.total_freight) || 0
-	const sw = sumWeights.value
-	const w = parseFloat(row.weight) || 0
-	if (sw === 0 || total === 0) return '0.00'
-	return (total * w / sw).toFixed(2)
+	const i = tableRows.value.indexOf(row)
+	return fromCents(i >= 0 ? rowFreightShares.value[i] : 0)
 }
 
 // ── Copy-down: propagate weight from row i downward ───────────
@@ -706,12 +734,15 @@ function submit() {
 		// Mode A: same avg weight for all
 		const tagFrom = parseInt(bulk.value.tag_from) || 1
 		const rfidFrom = parseInt(bulk.value.rfid_from) || 1
+		// the last animal takes the leftover piaster, so the prices add up to the typed total
+		const priceShares = equalSharesCents(bulk.value.total_price, count)
+		const freightShares = equalSharesCents(bulk.value.total_freight, count)
 		animals = Array.from({ length: count }, (_, i) => ({
 			tag: (bulk.value.tag_prefix || '') + zeroPad(tagFrom + i, tagFrom),
 			rfid: (bulk.value.rfid_prefix || '') + zeroPad(rfidFrom + i, rfidFrom),
 			weight_kg: parseFloat(bulk.value.avg_weight) || null,
-			purchase_price: avgPricePerAnimal.value ? parseFloat(avgPricePerAnimal.value) : null,
-			freight_cost: freightPerAnimal.value ? parseFloat(freightPerAnimal.value) : null,
+			purchase_price: avgPricePerAnimal.value ? priceShares[i] / 100 : null,
+			freight_cost: freightPerAnimal.value ? freightShares[i] / 100 : null,
 			// common fields
 			sex: bulk.value.sex,
 			breed: bulk.value.breed,
@@ -825,10 +856,10 @@ const previewPalette = PALETTES[(props.animal?.id ?? 0) % PALETTES.length]
 						<line x1="3" y1="6" x2="21" y2="6" />
 					</svg>
 					<span
-						style="font-size:.72rem;font-weight:700;color:var(--cv-amber);letter-spacing:.06em;text-transform:uppercase">
+						style="font-size:.72rem;font-weight:700;color: var(--cv-amber-text);letter-spacing:.06em;text-transform:uppercase">
 						{{ locale === 'ar' ? 'أمر شراء' : 'Purchase Order' }}
 					</span>
-					<span style="font-size:.8rem;font-weight:800;color:var(--cv-amber)">
+					<span style="font-size:.8rem;font-weight:800;color: var(--cv-amber-text)">
 						{{ po?.po_reference || ('#' + po?.id) }}
 					</span>
 				</div>
@@ -1801,7 +1832,7 @@ const previewPalette = PALETTES[(props.animal?.id ?? 0) % PALETTES.length]
 
 /* ── Hero ────────────────────────────────────────────────── */
 .cv-page-hero {
-	background: linear-gradient(135deg, #0a1f11 0%, #0d2b18 60%, #0e1f13 100%);
+	background: var(--cv-hero-grad);
 	border-bottom: 1px solid rgba(77, 191, 122, 0.12);
 	padding: 2rem 2rem 1.5rem;
 	position: relative;
@@ -1861,7 +1892,7 @@ const previewPalette = PALETTES[(props.animal?.id ?? 0) % PALETTES.length]
 	font-weight: 700;
 	letter-spacing: 0.12em;
 	text-transform: uppercase;
-	color: #f5a623;
+	color: var(--cv-amber-text);
 	margin-bottom: 0.3rem;
 }
 
@@ -1880,7 +1911,7 @@ const previewPalette = PALETTES[(props.animal?.id ?? 0) % PALETTES.length]
 	font-size: 0.85rem;
 	font-weight: 600;
 	background: rgba(77, 191, 122, 0.12);
-	color: #4DBF7A;
+	color: var(--cv-green-bright);
 	border: 1px solid rgba(77, 191, 122, 0.2);
 	border-radius: 20px;
 	padding: 0.2em 0.75em;
@@ -1888,7 +1919,7 @@ const previewPalette = PALETTES[(props.animal?.id ?? 0) % PALETTES.length]
 
 .cv-hero-count-chip {
 	background: rgba(245, 166, 35, 0.12);
-	color: #f5a623;
+	color: var(--cv-amber-text);
 	border-color: rgba(245, 166, 35, 0.2);
 }
 
@@ -1929,7 +1960,7 @@ const previewPalette = PALETTES[(props.animal?.id ?? 0) % PALETTES.length]
 }
 
 .cv-mode-tab--active {
-	color: #4DBF7A;
+	color: var(--cv-green-bright);
 	border-bottom-color: #4DBF7A;
 }
 
@@ -2087,7 +2118,7 @@ const previewPalette = PALETTES[(props.animal?.id ?? 0) % PALETTES.length]
 .cv-auto-value {
 	font-size: 0.875rem;
 	font-weight: 700;
-	color: #4DBF7A;
+	color: var(--cv-green-bright);
 	flex: 1;
 }
 
@@ -2097,7 +2128,7 @@ const previewPalette = PALETTES[(props.animal?.id ?? 0) % PALETTES.length]
 	letter-spacing: 0.05em;
 	text-transform: uppercase;
 	background: rgba(77, 191, 122, 0.15);
-	color: #4DBF7A;
+	color: var(--cv-green-bright);
 	border-radius: 4px;
 	padding: 0.15em 0.45em;
 	white-space: nowrap;
@@ -2117,7 +2148,7 @@ const previewPalette = PALETTES[(props.animal?.id ?? 0) % PALETTES.length]
 }
 
 .cv-weight-summary strong {
-	color: #f5a623;
+	color: var(--cv-amber-text);
 }
 
 /* ── Inputs ──────────────────────────────────────────────── */
@@ -2138,7 +2169,7 @@ const previewPalette = PALETTES[(props.animal?.id ?? 0) % PALETTES.length]
 .cv-select {
 	width: 100%;
 	padding: 0.5rem 0.75rem;
-	background: #023b15;
+	background: var(--cv-bg-card-alt);
 	border: 1px solid var(--cv-border);
 	border-radius: 7px;
 	color: var(--cv-text-primary);
@@ -2340,7 +2371,7 @@ const previewPalette = PALETTES[(props.animal?.id ?? 0) % PALETTES.length]
 }
 
 .cv-th-calc {
-	color: #4DBF7A;
+	color: var(--cv-green-bright);
 }
 
 .cv-th-action {
@@ -2378,7 +2409,7 @@ const previewPalette = PALETTES[(props.animal?.id ?? 0) % PALETTES.length]
 }
 
 .cv-td-calc {
-	color: #4DBF7A;
+	color: var(--cv-green-bright);
 	font-weight: 700;
 	font-size: 0.82rem;
 	padding-inline-end: 1rem;
@@ -2436,7 +2467,7 @@ const previewPalette = PALETTES[(props.animal?.id ?? 0) % PALETTES.length]
 
 .cv-copy-btn:hover:not(:disabled) {
 	background: rgba(77, 191, 122, 0.1);
-	color: #4DBF7A;
+	color: var(--cv-green-bright);
 	border-color: #4DBF7A;
 }
 

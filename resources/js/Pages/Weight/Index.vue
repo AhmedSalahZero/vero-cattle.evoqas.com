@@ -448,7 +448,7 @@ function doDelete() {
                                      stroke-linecap="round" stroke-linejoin="round"
                                      :style="{ transform: isExpanded(session.key) ? 'rotate(90deg)' : 'rotate(0deg)',
                                                transition: 'transform 200ms ease',
-                                               color: 'var(--cv-amber)' }">
+                                               color: 'var(--cv-amber-text)' }">
                                     <polyline points="9 18 15 12 9 6"/>
                                 </svg>
                             </td>
@@ -644,7 +644,7 @@ function doDelete() {
             <aside class="cv-slide-panel" :dir="isRtl ? 'rtl' : 'ltr'" style="width:min(480px,100vw)">
                 <div class="cv-modal-header">
                     <div>
-                        <div style="font-size:0.7rem;color:var(--cv-amber);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">
+                        <div style="font-size:0.7rem;color: var(--cv-amber-text);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">
                             {{ lang === 'ar' ? 'سجل الوزن' : 'Weight Record' }}
                         </div>
                         <h2 style="margin:0;font-size:1.05rem;font-weight:700;color:var(--cv-text-primary)">
@@ -767,7 +767,7 @@ function doDelete() {
             <aside class="cv-slide-panel" :dir="isRtl ? 'rtl' : 'ltr'" style="width:min(700px,100vw)">
                 <div class="cv-modal-header">
                     <div>
-                        <div style="font-size:0.7rem;color:var(--cv-amber);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">
+                        <div style="font-size:0.7rem;color: var(--cv-amber-text);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">
                             {{ lang === 'ar' ? 'سجل الوزن' : 'Weight Record' }}
                         </div>
                         <h2 style="margin:0;font-size:1.05rem;font-weight:700;color:var(--cv-text-primary)">
@@ -908,7 +908,7 @@ function doDelete() {
             <aside class="cv-slide-panel" :dir="isRtl ? 'rtl' : 'ltr'" style="width:min(440px,100vw)">
                 <div class="cv-modal-header">
                     <div>
-                        <div style="font-size:0.7rem;color:var(--cv-amber);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">
+                        <div style="font-size:0.7rem;color: var(--cv-amber-text);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">
                             {{ lang === 'ar' ? 'تعديل' : 'Edit Record' }}
                         </div>
                         <h2 style="margin:0;font-size:1.05rem;font-weight:700;color:var(--cv-text-primary)">

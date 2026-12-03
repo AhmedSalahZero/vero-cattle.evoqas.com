@@ -213,7 +213,7 @@
               </div>
               <div class="analytics-rank-value">
                 <div style="color:var(--cv-blue-text);font-weight:700">{{ fmt(row.total_revenue) }}</div>
-                <div style="font-size:11px;color:var(--cv-amber)">{{ row.revenue_pct }}%</div>
+                <div style="font-size:11px;color: var(--cv-amber-text)">{{ row.revenue_pct }}%</div>
               </div>
             </div>
           </div>
@@ -274,7 +274,7 @@
                 </div>
                 <div class="analytics-rank-value">
                   <div style="color:var(--cv-blue-text);font-weight:700">{{ fmt(row.total_revenue) }}</div>
-                  <div style="font-size:11px;color:var(--cv-amber)">{{ row.revenue_pct }}%</div>
+                  <div style="font-size:11px;color: var(--cv-amber-text)">{{ row.revenue_pct }}%</div>
                 </div>
               </div>
             </div>
@@ -334,7 +334,7 @@
               </div>
               <div class="analytics-rank-value">
                 <div style="color:var(--cv-blue-text);font-weight:700">{{ fmt(row.total_purchases) }}</div>
-                <div style="font-size:11px;color:var(--cv-amber)">{{ row.purchases_pct }}%</div>
+                <div style="font-size:11px;color: var(--cv-amber-text)">{{ row.purchases_pct }}%</div>
               </div>
             </div>
           </div>
@@ -398,7 +398,7 @@
                 </div>
                 <div class="analytics-rank-value">
                   <div style="color:var(--cv-blue-text);font-weight:700">{{ fmt(row.total_value) }}</div>
-                  <div style="font-size:11px;color:var(--cv-amber)">{{ row.value_pct }}%</div>
+                  <div style="font-size:11px;color: var(--cv-amber-text)">{{ row.value_pct }}%</div>
                 </div>
               </div>
             </div>
@@ -439,7 +439,7 @@
 
           <!-- Excluded warning -->
           <div v-if="report.excluded_count > 0" class="cv-card mb-4" style="border-color:var(--cv-amber-border);background:var(--cv-amber-light)">
-            <div style="color:var(--cv-amber);font-size:13px">
+            <div style="color: var(--cv-amber-text);font-size:13px">
               ⚠️ {{ report.excluded_count }} {{ isRtl ? 'حيوان مستبعد (لا يوجد تاريخ شراء)' : 'animals excluded (no purchase date recorded)' }}
             </div>
           </div>
@@ -501,7 +501,7 @@
                   <span class="cv-badge" style="font-size:11px">{{ isRtl ? bucket.label_ar : bucket.label_en }}</span>
                 </div>
                 <div style="color:var(--cv-text-primary);font-weight:600">{{ bucket.count }}</div>
-                <div style="color:var(--cv-amber);font-weight:700">{{ bucket.pct }}%</div>
+                <div style="color: var(--cv-amber-text);font-weight:700">{{ bucket.pct }}%</div>
                 <div style="color:var(--cv-blue-text)">{{ fmt(bucket.revenue) }}</div>
                 <div class="feeding-dist-bar-wrap">
                   <div class="feeding-dist-bar" :style="{ width: bucket.pct + '%' }"></div>
@@ -670,7 +670,7 @@ function onCompanyChange() {
 const ratioGroups = [
   { key: 'liquidity',     labelEn: 'Liquidity',     labelAr: 'السيولة',             color: 'var(--cv-blue)' },
   { key: 'profitability', labelEn: 'Profitability',  labelAr: 'الربحية',             color: 'var(--cv-green-bright)' },
-  { key: 'leverage',      labelEn: 'Leverage',       labelAr: 'الرافعة المالية',     color: 'var(--cv-amber)' },
+  { key: 'leverage',      labelEn: 'Leverage',       labelAr: 'الرافعة المالية',     color: 'var(--cv-amber-text)' },
   { key: 'efficiency',    labelEn: 'Efficiency',     labelAr: 'الكفاءة التشغيلية',  color: 'var(--cv-blue-text)' },
 ]
 function ratiosInGroup(group) {
@@ -818,7 +818,7 @@ const ui = computed(() => isRtl.value ? {
   margin-bottom: -1px;
 }
 .analytics-tab:hover { color: var(--cv-text-secondary); background: var(--cv-bg-hover); }
-.analytics-tab--active { color: var(--cv-amber); border-bottom-color: var(--cv-amber); background: var(--cv-amber-light); }
+.analytics-tab--active { color: var(--cv-amber-text); border-bottom-color: var(--cv-amber); background: var(--cv-amber-light); }
 .analytics-tab-icon { width: 16px; height: 16px; }
 
 .analytics-label {
@@ -912,7 +912,7 @@ const ui = computed(() => isRtl.value ? {
   background: transparent; color: var(--cv-text-muted); cursor: pointer;
   transition: color 0.15s, border-color 0.15s;
 }
-.analytics-comment-btn:hover { color: var(--cv-amber); border-color: var(--cv-amber-border); }
+.analytics-comment-btn:hover { color: var(--cv-amber-text); border-color: var(--cv-amber-border); }
 
 /* Rank list */
 .analytics-rank-header { display: flex; align-items: center; }
@@ -980,7 +980,7 @@ const ui = computed(() => isRtl.value ? {
 .feeding-bucket--4 { border-top: 3px solid var(--cv-danger); }
 .feeding-bucket-label { font-size: 11px; color: var(--cv-text-muted); }
 .feeding-bucket-count { font-size: 28px; font-weight: 800; color: var(--cv-text-primary); line-height: 1; }
-.feeding-bucket-pct   { font-size: 14px; font-weight: 600; color: var(--cv-amber); }
+.feeding-bucket-pct   { font-size: 14px; font-weight: 600; color: var(--cv-amber-text); }
 .feeding-bucket-bar-wrap { width: 100%; height: 48px; background: var(--cv-bg-hover); border-radius: 4px; overflow: hidden; display: flex; align-items: flex-end; }
 .feeding-bucket-bar { width: 100%; background: var(--cv-green-bright); border-radius: 4px; transition: height 0.4s; min-height: 2px; }
 .feeding-bucket-rev { margin-top: 2px; }

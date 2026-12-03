@@ -65,7 +65,7 @@
       <p v-if="!suggestions.length && !query.trim()" class="px-3 py-2 text-xs fv-text-muted">Type to search tags…</p>
     </div>
 
-    <p v-if="error" class="text-xs mt-1" style="color:#f87171;">{{ error }}</p>
+    <p v-if="error" class="text-xs mt-1" style="color:var(--cv-danger-text);">{{ error }}</p>
   </div>
 </template>
 

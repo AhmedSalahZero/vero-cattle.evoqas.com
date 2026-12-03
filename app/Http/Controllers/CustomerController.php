@@ -273,13 +273,14 @@ class CustomerController extends Controller
     private function validateCustomer(Request $request, ?int $ignoreId = null): array
     {
         $validated = $request->validate([
-            'company_id'         => 'sometimes|exists:companies,id',
+            // company_id is derived server-side (resolveCompanyId) — never trusted from the form
+            'company_id'         => 'nullable',
             'name_en'            => 'nullable|string|max:255',
             'name_ar'            => 'nullable|string|max:255',
             'code'               => [
                 'nullable', 'string', 'max:50',
                 Rule::unique('customers', 'code')
-                    ->where('company_id', request()->input('company_id', auth()->user()->company_id))
+                    ->where('company_id', $this->resolveCompanyId($request))
                     ->ignore($ignoreId),
             ],
             'contact_person'     => 'nullable|string|max:255',
@@ -307,8 +308,7 @@ class CustomerController extends Controller
 
         // Guard: supplier_id must belong to same company
         if (! empty($validated['supplier_id'])) {
-            $companyId = $validated['company_id']
-                ?? auth()->user()->company_id;
+            $companyId = $this->resolveCompanyId($request);
             $supplier = Supplier::find($validated['supplier_id']);
             if (! $supplier || $supplier->company_id !== (int) $companyId) {
                 throw \Illuminate\Validation\ValidationException::withMessages([

@@ -584,7 +584,9 @@ class LivestockIntelligenceService
         $rows = DB::table('feed_consumptions as fc')
             ->leftJoin('feed_items as fi_rec', 'fi_rec.id', '=', 'fc.feed_item_id')
             ->leftJoin('inventory_items as ii', 'ii.id', '=', 'fc.inventory_item_id')
-            ->leftJoin('feed_items as fi_inv', 'fi_inv.id', '=', 'ii.feed_item_id')
+            // consumption points at the location stock row; the catalogue link is set on the MASTER item
+            ->leftJoin('inventory_items as im', 'im.id', '=', 'ii.master_item_id')
+            ->leftJoin('feed_items as fi_inv', 'fi_inv.id', '=', DB::raw('COALESCE(ii.feed_item_id, im.feed_item_id)'))
             ->where('fc.lot_id', $lotId)
             ->where('fc.company_id', $companyId)
             ->get([

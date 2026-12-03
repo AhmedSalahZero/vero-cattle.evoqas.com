@@ -246,7 +246,7 @@
                                         <svg v-if="step.done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:10px;height:10px;"><polyline points="20 6 9 17 4 12"/></svg>
                                     </div>
                                     <div class="timeline-content">
-                                        <div class="timeline-label" :style="step.active ? 'color:var(--cv-amber);' : step.done ? 'color:var(--cv-green-bright);' : ''">
+                                        <div class="timeline-label" :style="step.active ? 'color: var(--cv-amber-text);' : step.done ? 'color:var(--cv-green-bright);' : ''">
                                             {{ step.label }}
                                         </div>
                                     </div>
@@ -266,7 +266,7 @@
                                     <div style="display:flex;gap:1rem;font-size:0.78rem;color:var(--cv-blue-text);">
                                         <span>{{ lang === 'ar' ? 'حي:' : 'Live:' }} {{ fmtNum(line.slaughter_record?.liveweight_kg) }} kg</span>
                                         <span>{{ lang === 'ar' ? 'ذبيحة:' : 'DW:' }} {{ fmtNum(line.slaughter_record?.deadweight_kg) }} kg</span>
-                                        <span style="color:var(--cv-amber);">{{ fmtNum(line.slaughter_record?.dressing_pct) }}%</span>
+                                        <span style="color: var(--cv-amber-text);">{{ fmtNum(line.slaughter_record?.dressing_pct) }}%</span>
                                     </div>
                                 </div>
                             </div>
@@ -297,6 +297,16 @@
                             <p>{{ lang === 'ar'
                                 ? 'بعد التأكيد لن تتمكن من تعديل هذه الفاتورة. سيتم تحديث حالة الماشيةات إلى "مباع".'
                                 : 'Once confirmed, this sale cannot be edited. Animal statuses will be updated to "sold".' }}</p>
+                            <div style="margin-top:0.875rem;">
+                                <label style="display:block;font-size:0.8125rem;margin-bottom:0.25rem;">
+                                    {{ lang === 'ar' ? 'حساب الإيرادات' : 'Revenue account' }}
+                                </label>
+                                <select v-model="confirmAccountId" class="cv-select" style="width:100%;">
+                                    <option :value="null">{{ lang === 'ar' ? 'اختر الحساب' : 'Select account' }}</option>
+                                    <option v-for="a in revenueAccounts" :key="a.id" :value="a.id">{{ accountLabel(a) }}</option>
+                                </select>
+                                <div v-if="confirmError" style="margin-top:0.375rem;font-size:0.8125rem;color:var(--cv-danger-text);">{{ confirmError }}</div>
+                            </div>
                             <div class="cv-alert-warning" style="margin-top:0.875rem;font-size:0.8125rem;">
                                 {{ lang === 'ar'
                                     ? '⚠ هذا الإجراء لا يمكن التراجع عنه.'
@@ -367,6 +377,7 @@ import { usePermissions } from '@/Composables/usePermissions'
 // ── Props ──────────────────────────────────────────────────────────
 const props = defineProps({
     sale:     { type: Object, required: true },
+    revenueAccounts: { type: Array, default: () => [] },
 })
 
 // ── Locale ─────────────────────────────────────────────────────────
@@ -382,14 +393,38 @@ const showConfirmModal = ref(false)
 const showDeleteModal  = ref(false)
 const processing       = ref(false)
 
-const openConfirmModal = () => { showConfirmModal.value = true }
+const confirmAccountId = ref(null)
+const confirmError     = ref('')
+const openConfirmModal = () => {
+    const accounts = props.revenueAccounts ?? []
+    confirmAccountId.value = accounts.length === 1 ? accounts[0].id : null
+    confirmError.value     = ''
+    showConfirmModal.value = true
+}
+function accountLabel(acc) {
+    const name = lang.value === 'ar' ? (acc.name_ar || acc.name_en) : (acc.name_en || acc.name_ar)
+    return acc.code + ' — ' + name
+}
 const openDeleteModal  = () => { showDeleteModal.value  = true }
 
 // ── Actions ────────────────────────────────────────────────────────
 function confirmSale() {
+    if (!confirmAccountId.value) {
+        confirmError.value = lang.value === 'ar'
+            ? 'الرجاء اختيار حساب الإيرادات أولاً'
+            : 'Please select a revenue account first'
+        return
+    }
     processing.value = true
-    router.patch(route('sales.confirm', props.sale.id), {}, {
-        onFinish: () => { processing.value = false; showConfirmModal.value = false },
+    confirmError.value = ''
+    router.patch(route('sales.confirm', props.sale.id), { revenue_account_id: confirmAccountId.value }, {
+        onSuccess: () => { showConfirmModal.value = false },
+        onError:   (errors) => {
+            confirmError.value = errors.revenue_account_id
+                ?? errors.message
+                ?? (lang.value === 'ar' ? 'حدث خطأ، يرجى المحاولة مرة أخرى' : 'An error occurred, please try again')
+        },
+        onFinish:  () => { processing.value = false },
     })
 }
 
@@ -428,7 +463,7 @@ const statusSteps = computed(() => {
         { key: 'paid',      label: lang.value === 'ar' ? 'مدفوع'       : 'Paid' },
     ]
     const order = ['draft','confirmed','paid']
-    const currentIdx = order.indexOf(current)
+    const currentIdx = order.indexOf(current === 'partially_paid' ? 'confirmed' : current)   // part-paid is still the Confirmed step
     return steps.map((s, i) => ({
         ...s,
         done:   i < currentIdx,

@@ -59,6 +59,8 @@ class RolesAndPermissionsSeeder extends Seeder
         'fx_rates',
         'suppliers',
         'fixed_assets',
+        'analysis',        // Cattle Analysis & Planning: view = open it · edit = change its settings
+        'financial_studies', // Financial Studies: view / create (new + copy) / edit (inputs, share) / delete
     ];
 
     // ── Actions per module ────────────────────────────────────────

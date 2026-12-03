@@ -381,6 +381,41 @@
                 </div>
               </div>
 
+              <!-- Overhead actuals (one row per overhead type accrued this month) -->
+              <div v-if="settleTarget.overhead_lines && settleTarget.overhead_lines.length"
+                   class="cv-card cv-card-stripe-amber" style="margin-bottom:1rem">
+                <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--cv-amber-text);margin-bottom:0.75rem">
+                  {{ isRtl ? 'المصروفات العامة الفعلية' : 'Actual Overheads' }}
+                </div>
+                <div v-for="l in settleTarget.overhead_lines" :key="l.id"
+                     style="display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:1rem;align-items:center;margin-bottom:0.75rem">
+                  <div style="font-size:0.85rem;font-weight:600">
+                    {{ isRtl ? (l.overhead_type_name_ar || l.overhead_type_name_en) : (l.overhead_type_name_en || l.overhead_type_name_ar) }}
+                  </div>
+                  <div>
+                    <div style="font-size:0.7rem;color:var(--cv-text-muted);margin-bottom:4px">{{ isRtl ? 'المقدّر' : 'Estimated' }}</div>
+                    <div style="font-weight:700;color:var(--cv-blue-text)">{{ formatMoney(l.estimated_amount) }} EGP</div>
+                  </div>
+                  <div class="cv-field" style="margin-bottom:0">
+                    <label class="cv-label">{{ isRtl ? 'الفعلي (EGP)' : 'Actual (EGP)' }}</label>
+                    <input v-model="settleForm.overhead_actuals[l.overhead_type_id]" type="number" min="0" step="0.01"
+                           class="cv-input" :class="{'cv-input--error': settleErrors['overhead_actuals.' + l.overhead_type_id]}" />
+                    <div v-if="settleErrors['overhead_actuals.' + l.overhead_type_id]" class="cv-field-error">
+                      {{ settleErrors['overhead_actuals.' + l.overhead_type_id] }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Settlement date -->
+              <div class="cv-field">
+                <label class="cv-label">{{ isRtl ? 'تاريخ التسوية (تاريخ الدفع الفعلي)' : 'Settlement Date (day it was actually paid)' }}</label>
+                <input v-model="settleForm.settlement_date" type="date" class="cv-input" dir="ltr"
+                       :min="settleTarget.month_end" :max="today"
+                       :class="{'cv-input--error': settleErrors.settlement_date}" />
+                <div v-if="settleErrors.settlement_date" class="cv-field-error">{{ settleErrors.settlement_date }}</div>
+              </div>
+
               <!-- Payment account -->
               <div class="cv-field">
                 <label class="cv-label">{{ isRtl ? 'حساب الدفع (نقدية / بنك)' : 'Payment Account (Cash / Bank)' }}</label>
@@ -559,7 +594,8 @@ function confirmPost() {
 // ── Settle modal ─────────────────────────────────────────────────
 const settleTarget = ref(null)
 const settleErrors = ref({})
-const settleForm   = ref({ labor_actual: '', payment_account_id: '' })
+const settleForm   = ref({ labor_actual: '', payment_account_id: '', settlement_date: '', overhead_actuals: {} })
+const today        = new Date().toISOString().slice(0, 10)
 
 const laborVariance = computed(() => {
   if (!settleTarget.value || settleForm.value.labor_actual === '') return 0
@@ -569,7 +605,12 @@ const laborVariance = computed(() => {
 function openSettleModal(a) {
   settleTarget.value = a
   settleErrors.value = {}
-  settleForm.value   = { labor_actual: '', payment_account_id: '' }
+  // Default the date to the 5th of the following month (or today if earlier) — editable
+  const next = new Date(a.month_end); next.setDate(next.getDate() + 5)
+  const def  = next.toISOString().slice(0, 10)
+  const oh   = {}
+  ;(a.overhead_lines || []).forEach(l => { oh[l.overhead_type_id] = '' })
+  settleForm.value   = { labor_actual: '', payment_account_id: '', settlement_date: def > today ? today : def, overhead_actuals: oh }
 }
 
 function confirmSettle() {
@@ -579,7 +620,8 @@ function confirmSettle() {
   router.post(route('farm-cost-allocations.settle', settleTarget.value.id), {
     labor_actual:        settleForm.value.labor_actual,
     payment_account_id:  settleForm.value.payment_account_id,
-    overhead_actuals:    {},
+    overhead_actuals:    settleForm.value.overhead_actuals,
+    settlement_date:     settleForm.value.settlement_date || null,
   }, {
     preserveScroll: true,
     onSuccess: () => { acting.value = false; settleTarget.value = null },

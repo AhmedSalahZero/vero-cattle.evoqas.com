@@ -762,7 +762,7 @@ const t = computed(() => lang.value === 'ar' ? {
                                         <div class="live-summary-title">
                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                                  stroke-width="1.7" width="13" height="13"
-                                                 style="color:var(--cv-amber)">
+                                                 style="color: var(--cv-amber-text)">
                                                 <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
                                             </svg>
                                             {{ t.liveTitle }}
@@ -775,7 +775,7 @@ const t = computed(() => lang.value === 'ar' ? {
                                                 <span class="live-lbl">{{ t.liveCost }} ({{ t.egp }})</span>
                                             </div>
                                             <div class="live-kpi">
-                                                <span class="live-val" style="color:var(--cv-amber)">
+                                                <span class="live-val" style="color: var(--cv-amber-text)">
                                                     {{ fmtNum(liveNutrition.dmKg, 3) }}
                                                 </span>
                                                 <span class="live-lbl">{{ t.liveDm }} (kg)</span>
@@ -1139,7 +1139,7 @@ const t = computed(() => lang.value === 'ar' ? {
     gap: 0.35rem;
     font-size: 0.8rem;
     font-weight: 600;
-    color: var(--cv-amber);
+    color: var(--cv-amber-text);
     background: color-mix(in srgb, var(--cv-amber) 8%, transparent);
     border: 1px dashed var(--cv-amber-border, rgba(232,160,48,0.3));
     border-radius: 0.45rem;
@@ -1168,7 +1168,7 @@ const t = computed(() => lang.value === 'ar' ? {
     gap: 0.4rem;
     font-size: 0.75rem;
     font-weight: 600;
-    color: var(--cv-amber);
+    color: var(--cv-amber-text);
     text-transform: uppercase;
     letter-spacing: 0.06em;
     margin-bottom: 0.6rem;

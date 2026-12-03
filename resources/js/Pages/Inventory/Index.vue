@@ -310,7 +310,7 @@ const t = computed(() => lang.value === 'ar' ? {
 .inv-unit { font-size:0.72rem; font-weight:400; color:var(--cv-text-muted); margin-inline-start:0.2rem; }
 .inv-alert-badge { font-size:0.68rem; padding:0.15rem 0.45rem; border-radius:999px; }
 .badge-danger { background:rgba(239,68,68,0.15); color:var(--cv-danger-text); }
-.badge-amber  { background:rgba(245,158,11,0.15); color:var(--cv-amber); }
+.badge-amber  { background:rgba(245,158,11,0.15); color: var(--cv-amber-text); }
 .inv-chevron { color:var(--cv-text-muted); flex-shrink:0; transition:transform 0.2s; }
 .inv-chevron-open { transform:rotate(180deg); }
 .inv-locations { border-top:1px solid var(--cv-border-muted); padding:0.5rem 0.9rem; background:rgba(0,0,0,0.15); }
@@ -321,7 +321,7 @@ const t = computed(() => lang.value === 'ar' ? {
 .inv-loc-qty { font-size:0.82rem; font-weight:600; }
 .inv-loc-cost { font-size:0.72rem; color:var(--cv-text-muted); }
 .text-danger { color:var(--cv-danger-text) !important; }
-.text-amber  { color:var(--cv-amber) !important; }
+.text-amber  { color: var(--cv-amber-text) !important; }
 .text-blue   { color:var(--cv-blue-text) !important; }
 .inv-card-actions { display:flex; gap:0.4rem; padding:0.6rem 0.9rem; border-top:1px solid var(--cv-border-muted); flex-wrap:wrap; }
 .cv-btn-xs { padding:0.2rem 0.55rem; font-size:0.72rem; }

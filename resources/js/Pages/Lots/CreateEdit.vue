@@ -443,7 +443,7 @@ function submit() {
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--cv-amber);
+    color: var(--cv-amber-text);
     margin-bottom: 0.2rem;
 }
 

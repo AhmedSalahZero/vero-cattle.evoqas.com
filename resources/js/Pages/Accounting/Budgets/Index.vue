@@ -486,7 +486,7 @@
                     <div class="cv-modal cv-modal-md">
                         <div class="cv-modal-header">
                             <div class="cv-modal-title">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" style="color:var(--cv-amber)">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" style="color: var(--cv-amber-text)">
                                     <rect x="9" y="9" width="13" height="13" rx="2"/>
                                     <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
                                 </svg>
@@ -873,7 +873,7 @@ const submitCopy = () => {
     transition: background .15s, color .15s;
 }
 .budget-tab:not(:last-child) { border-inline-end: 1px solid var(--cv-border-md); }
-.budget-tab.active { background: var(--cv-amber-light); color: var(--cv-amber); }
+.budget-tab.active { background: var(--cv-amber-light); color: var(--cv-amber-text); }
 .budget-tab:hover:not(.active) { background: var(--cv-bg-hover); color: var(--cv-text-primary); }
 
 /* ── Group header ────────────────────────────────────────────────── */
@@ -887,7 +887,7 @@ const submitCopy = () => {
     border-radius: 20px;
 }
 .budget-group-badge.revenue { background: var(--cv-green-dim); color: var(--cv-green-bright); border: 1px solid var(--cv-green-border); }
-.budget-group-badge.cogs    { background: var(--cv-amber-light); color: var(--cv-amber); border: 1px solid var(--cv-amber-border); }
+.budget-group-badge.cogs    { background: var(--cv-amber-light); color: var(--cv-amber-text); border: 1px solid var(--cv-amber-border); }
 .budget-group-badge.expense { background: var(--cv-blue-light); color: var(--cv-blue-text); border: 1px solid var(--cv-blue-border); }
 
 /* ── Grid wrapper (horizontal scroll) ───────────────────────────── */
@@ -934,7 +934,7 @@ const submitCopy = () => {
     padding: 10px 4px;
     font-size: .72rem;
     font-weight: 700;
-    color: var(--cv-amber);
+    color: var(--cv-amber-text);
     background: var(--cv-bg-card-alt);
     border-bottom: 1px solid var(--cv-border-md);
 }

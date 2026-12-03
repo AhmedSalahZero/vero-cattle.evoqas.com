@@ -328,9 +328,26 @@ function resetForm() {
   errors.value             = {}
 }
 
+// Suggest accounts so the user does not have to hunt through long lists:
+// the first accrual / variance account that no overhead type is using yet.
+// (Electricity → 2271/6321, Water → 2272/6322, Fuel → 2273/6323 …)
+function suggestAccounts(preferWord = '') {
+  const usedAcc = new Set(props.types.map(t => Number(t.accrued_account_id)))
+  const usedVar = new Set(props.types.map(t => Number(t.variance_account_id)))
+  const free = (list, used) => list.filter(a => !used.has(Number(a.id)))
+  const byWord = (list) => preferWord
+    ? list.find(a => `${a.name_en || ''} ${a.name_ar || ''}`.toLowerCase().includes(preferWord))
+    : null
+  const acc = byWord(free(props.accrualAccounts, usedAcc))  || free(props.accrualAccounts, usedAcc)[0]
+  const vr  = byWord(free(props.varianceAccounts, usedVar)) || free(props.varianceAccounts, usedVar)[0]
+  if (acc && !form.accrued_account_id)  form.accrued_account_id  = acc.id
+  if (vr  && !form.variance_account_id) form.variance_account_id = vr.id
+}
+
 function openCreate() {
   editingType.value = null
   resetForm()
+  suggestAccounts()
   showPanel.value = true
 }
 

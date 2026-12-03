@@ -74,7 +74,7 @@
 									</svg>
 									<div>
 										<div
-											style="font-weight:700;font-size:0.78rem;color:var(--cv-amber);margin-bottom:0.35rem;text-transform:uppercase;letter-spacing:0.05em">
+											style="font-weight:700;font-size:0.78rem;color: var(--cv-amber-text);margin-bottom:0.35rem;text-transform:uppercase;letter-spacing:0.05em">
 											{{ lang === 'ar' ? 'يوجد أوامر شراء مفتوحة' : 'Open Purchase Orders Detected' }}
 										</div>
 										<div

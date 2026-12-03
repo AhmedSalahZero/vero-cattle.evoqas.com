@@ -12,6 +12,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
+            \App\Http\Middleware\SetLocaleFromUser::class,
             \App\Http\Middleware\HandleInertiaRequests::class,
             \Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets::class,
         ]);
@@ -21,7 +22,16 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission'          => \Spatie\Permission\Middleware\PermissionMiddleware::class,
             'role_or_permission'  => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
             'subscription.active' => \App\Http\Middleware\CheckSubscriptionActive::class,
+            'product'             => \App\Http\Middleware\EnsureProductAccess::class,   // strict: product:cattle_ap
+            'erp.access'          => \App\Http\Middleware\EnsureProductAccess::class,   // ERP guard on the main logged-in group
         ]);
+
+        // The product guard must run BEFORE a record in the address is looked up, so a company that did not
+        // buy a product gets a clean "no access" answer and cannot even tell whether a record exists.
+        $middleware->prependToPriorityList(
+            before: \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            prepend: \App\Http\Middleware\EnsureProductAccess::class,
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // QA-004: when a save/confirm button is refused with a plain "422 + message"

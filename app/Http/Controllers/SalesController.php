@@ -244,7 +244,9 @@ class SalesController extends Controller
         ]);
 
         return Inertia::render('Sales/Show', [
-            'sale' => $this->formatRecord($salesRecord),
+            'sale'            => $this->formatRecord($salesRecord),
+            // Needed by the Confirm dialog — confirm() requires a revenue account.
+            'revenueAccounts' => $this->availableRevenueAccounts((int) $salesRecord->company_id),
         ]);
     }
 

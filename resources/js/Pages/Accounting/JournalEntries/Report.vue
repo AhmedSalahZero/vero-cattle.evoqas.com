@@ -184,7 +184,7 @@ const printedOn = new Date().toLocaleDateString(
                 <!-- Period -->
                 <div>
                     <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--cv-text-muted);margin-bottom:3px;">{{ t('period') }}</div>
-                    <div style="font-size:0.9375rem;font-weight:700;color:var(--cv-amber);font-family:monospace;">
+                    <div style="font-size:0.9375rem;font-weight:700;color: var(--cv-amber-text);font-family:monospace;">
                         {{ filters.date_from }} → {{ filters.date_to }}
                     </div>
                 </div>
@@ -272,7 +272,7 @@ const printedOn = new Date().toLocaleDateString(
                                 </td>
                                 <!-- Reference + description -->
                                 <td colspan="2">
-                                    <div style="font-family:monospace;font-weight:700;font-size:0.8rem;color:var(--cv-amber);">
+                                    <div style="font-family:monospace;font-weight:700;font-size:0.8rem;color: var(--cv-amber-text);">
                                         {{ entry.reference ?? `#${entry.id}` }}
                                     </div>
                                     <div v-if="entry.description" style="font-size:0.72rem;color:var(--cv-text-muted);margin-top:2px;">

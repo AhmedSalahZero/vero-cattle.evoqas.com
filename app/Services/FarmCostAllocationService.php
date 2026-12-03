@@ -372,11 +372,12 @@ class FarmCostAllocationService
         string             $laborActual,
         array              $overheadActuals,
         int                $paymentAccountId,
-        int                $settledByUserId
+        int                $settledByUserId,
+        ?string            $settlementDate = null
     ): JournalEntry {
 
         return DB::transaction(function () use (
-            $allocation, $laborActual, $overheadActuals, $paymentAccountId, $settledByUserId
+            $allocation, $laborActual, $overheadActuals, $paymentAccountId, $settledByUserId, $settlementDate
         ) {
             $fresh = FarmCostAllocation::lockForUpdate()->findOrFail($allocation->id);
 
@@ -491,12 +492,18 @@ class FarmCostAllocationService
             // otherwise (e.g. settling an old month after the year rolled over) it is
             // dated the allocation's month-end, whose open fiscal year must exist.
             // This keeps the entry's date inside its own fiscal year.
-            $settleDate = now()->toDateString();
+            // A user-chosen settlement date (the day the cost was actually paid)
+            // wins over today; it must fall inside an open fiscal year.
+            $settleDate = $settlementDate ?: now()->toDateString();
             $fy = FiscalYear::where('company_id', $fresh->company_id)
                 ->where('status', 'open')
                 ->where('start_date', '<=', $settleDate)
                 ->where('end_date', '>=', $settleDate)
                 ->first();
+
+            if (!$fy && $settlementDate) {
+                throw new \RuntimeException('No open fiscal year covers the settlement date ' . $settleDate . '.');
+            }
 
             if (!$fy) {
                 $settleDate = $fresh->month_end->toDateString();

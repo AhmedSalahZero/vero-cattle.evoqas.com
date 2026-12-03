@@ -25,9 +25,10 @@
  *   • Added a "Manage Users" shortcut inside the user dropdown menu
  * ─────────────────────────────────────────────────────────────────────────────
  */
-import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { Link, usePage, router } from '@inertiajs/vue3'
 import { useLocale } from '@/Composables/useLocale'
+import { useTheme } from '@/Composables/useTheme'
 import { usePermissions } from '@/Composables/usePermissions'
 
 // ── Sidebar scroll preservation ───────────────────────────────────
@@ -56,6 +57,41 @@ watch(() => page.props.flash?.error, (msg) => {
 	flashErrorVisible.value = !!msg
 	if (msg) flashErrorTimer = setTimeout(() => { flashErrorVisible.value = false }, 10000)
 }, { immediate: true })
+// U5: a form that the server rejects must never fail silently. Whatever the cause (even a field
+// that is hidden or scrolled out of view), the messages are listed in a toast above everything.
+// U4: the success banner floats (it no longer pushes the page down, which made clicks miss) and
+// disappears by itself after 6 seconds.
+const flashSuccessVisible = ref(false)
+let flashSuccessTimer = null
+// watch the whole flash object: it is new on every response, so two identical messages in a row still show
+watch(() => page.props.flash, (flash) => {
+	const msg = flash?.success
+	clearTimeout(flashSuccessTimer)
+	flashSuccessVisible.value = !!msg
+	if (msg) flashSuccessTimer = setTimeout(() => { flashSuccessVisible.value = false }, 6000)
+}, { immediate: true })
+const errorSummaryVisible = ref(false)
+let errorSummaryTimer = null
+// Keys that are a question for the user (e.g. "save another record anyway?"), not a failure.
+const QUESTION_KEYS = ['duplicate']
+const errorSummary = ref([])
+watch(() => page.props.errors, async (errs) => {
+	clearTimeout(errorSummaryTimer)
+	const all = [...new Set(Object.entries(errs || {})
+		.filter(([k]) => !QUESTION_KEYS.includes(k))
+		.map(([, v]) => (Array.isArray(v) ? v[0] : v))
+		.filter(Boolean))].slice(0, 6)
+	// let the page draw its own field errors first, then list only the messages
+	// the user cannot already see on screen (hidden fields, closed sections, ...)
+	// (a form's own useForm errors are filled in by Inertia's onError, a moment after
+	// the page props change, so wait briefly before looking at the screen)
+	await nextTick()
+	await new Promise(r => setTimeout(r, 300))
+	const visibleText = document.body.innerText || ''
+	errorSummary.value = all.filter(m => !visibleText.includes(m))
+	errorSummaryVisible.value = errorSummary.value.length > 0
+	if (errorSummary.value.length) errorSummaryTimer = setTimeout(() => { errorSummaryVisible.value = false }, 15000)
+}, { immediate: true })
 const { user, isSuperAdmin, can } = usePermissions()
 const accountingMode = computed(() => page.props.accounting_mode ?? 'standalone')
 const currentFarm = computed(() => page.props.current_farm ?? null)
@@ -69,6 +105,7 @@ const canManageCompanies = computed(() => can('view companies'))
 // Every page that calls useLocale() shares the same locale ref,
 // so toggling here instantly re-renders ALL components app-wide.
 const { locale: lang, isRtl, setLocale } = useLocale()
+const { isDark, toggleTheme } = useTheme()
 
 const switchLang = (l) => {
 	if (lang.value === l) return
@@ -662,6 +699,13 @@ const navGroups = computed(() => {
 						<button class="cv-lang-btn" :class="{ active: lang === 'ar' }" @click="switchLang('ar')"
 							:aria-pressed="lang === 'ar'" aria-label="العربية">ع</button>
 					</div>
+					<!-- Light / dark switch -->
+					<button type="button" class="cv-theme-btn" data-act="theme" @click="toggleTheme"
+						:aria-label="isDark ? (isRtl ? 'الوضع الفاتح' : 'Light mode') : (isRtl ? 'الوضع الداكن' : 'Dark mode')"
+						:title="isDark ? (isRtl ? 'الوضع الفاتح' : 'Light mode') : (isRtl ? 'الوضع الداكن' : 'Dark mode')">
+						<svg v-if="isDark" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+						<svg v-else width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
+					</button>
 					<!-- Notifications bell -->
 					<button class="cv-header-notif-btn" :aria-label="isRtl ? 'الإشعارات' : 'Notifications'">
 						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -671,6 +715,16 @@ const navGroups = computed(() => {
 						</svg>
 						<span class="cv-header-notif-dot" aria-hidden="true"></span>
 					</button>
+					<!-- Products: only when the company subscribed to more than one product (ERP + Analysis & Planning) -->
+					<Link v-if="($page.props.products || []).length > 1" :href="route('launcher')"
+						class="cv-header-farm-chip" style="text-decoration:none;">
+						<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+							stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" />
+							<rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" />
+						</svg>
+						<span>{{ isRtl ? 'المنتجات' : 'Products' }}</span>
+					</Link>
 					<!-- Active company indicator for Super Admin -->
 					<div v-if="isSuperAdmin && $page.props.selected_company" class="cv-header-farm-chip"
 						style="background:rgba(29,111,164,0.12);border-color:rgba(29,111,164,0.3);color:#1D6FA4;">
@@ -774,8 +828,8 @@ const navGroups = computed(() => {
 				</div><!-- /cv-header-actions -->
 			</header>
 			<!-- Flash messages -->
-			<div v-if="$page.props.flash?.success" class="cv-flash-zone" role="alert"
-				aria-live="polite">
+			<div v-if="flashSuccessVisible && $page.props.flash?.success" class="cv-flash-zone" role="alert"
+				aria-live="polite" @click="flashSuccessVisible = false">
 				<div class="cv-alert cv-alert-success">
 					<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
 						stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -794,6 +848,15 @@ const navGroups = computed(() => {
 					<line x1="12" y1="16" x2="12.01" y2="16" />
 				</svg>
 				{{ $page.props.flash.error }}
+			</div>
+			<!-- Validation summary (U5) -->
+			<div v-if="errorSummaryVisible && errorSummary.length && !$page.props.flash?.error"
+				class="cv-alert cv-alert-danger cv-flash-toast" role="alert" aria-live="assertive"
+				@click="errorSummaryVisible = false" style="display:block;cursor:pointer">
+				<strong>{{ lang === 'ar' ? 'لم يتم الحفظ. يرجى مراجعة:' : 'Not saved. Please check:' }}</strong>
+				<ul style="margin:4px 0 0;padding-inline-start:1.1rem">
+					<li v-for="m in errorSummary" :key="m">{{ m }}</li>
+				</ul>
 			</div>
 			<!-- Page content -->
 			<main>
@@ -1183,9 +1246,17 @@ const navGroups = computed(() => {
 	box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
 }
 .cv-flash-zone {
-	padding: 0.75rem 1.5rem 0;
+	/* floating: takes no space in the page flow, so nothing shifts when it appears */
+	position: fixed;
+	top: 4.25rem;
+	inset-inline: 1rem;
+	max-width: 640px;
+	margin-inline: auto;
+	z-index: 390;
 	display: flex;
 	flex-direction: column;
 	gap: 0.5rem;
+	cursor: pointer;
+	box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
 }
 </style>

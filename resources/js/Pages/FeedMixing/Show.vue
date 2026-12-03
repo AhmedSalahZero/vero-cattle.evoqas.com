@@ -207,7 +207,7 @@ function doCancel() {
         </div>
         <div class="cv-stat-card cv-stat-card-amber">
           <div style="font-size:0.68rem;color:var(--cv-text-muted);margin-bottom:0.2rem">{{ t.kpiCpk }}</div>
-          <div style="font-size:1.1rem;font-weight:700;color:var(--cv-amber)">{{ fmt(b.cost_per_kg, 4) }}</div>
+          <div style="font-size:1.1rem;font-weight:700;color: var(--cv-amber-text)">{{ fmt(b.cost_per_kg, 4) }}</div>
         </div>
         <div class="cv-stat-card">
           <div style="font-size:0.68rem;color:var(--cv-text-muted);margin-bottom:0.2rem">{{ t.kpiYield }}</div>
@@ -266,15 +266,15 @@ function doCancel() {
         <div class="flex flex-col gap-2">
           <div v-if="b.start_je" class="flex items-center justify-between gap-3">
             <span style="color:var(--cv-text-secondary)">{{ t.jStart }}</span>
-            <Link :href="route('journal-entries.show', b.start_je.id)" style="font-family:monospace;color:var(--cv-amber);font-weight:700">{{ b.start_je.reference }}</Link>
+            <Link :href="route('journal-entries.show', b.start_je.id)" style="font-family:monospace;color: var(--cv-amber-text);font-weight:700">{{ b.start_je.reference }}</Link>
           </div>
           <div v-if="b.finish_je" class="flex items-center justify-between gap-3">
             <span style="color:var(--cv-text-secondary)">{{ t.jFinish }}</span>
-            <Link :href="route('journal-entries.show', b.finish_je.id)" style="font-family:monospace;color:var(--cv-amber);font-weight:700">{{ b.finish_je.reference }}</Link>
+            <Link :href="route('journal-entries.show', b.finish_je.id)" style="font-family:monospace;color: var(--cv-amber-text);font-weight:700">{{ b.finish_je.reference }}</Link>
           </div>
           <div v-if="b.cancel_je" class="flex items-center justify-between gap-3">
             <span style="color:var(--cv-text-secondary)">{{ t.jCancel }}</span>
-            <Link :href="route('journal-entries.show', b.cancel_je.id)" style="font-family:monospace;color:var(--cv-amber);font-weight:700">{{ b.cancel_je.reference }}</Link>
+            <Link :href="route('journal-entries.show', b.cancel_je.id)" style="font-family:monospace;color: var(--cv-amber-text);font-weight:700">{{ b.cancel_je.reference }}</Link>
           </div>
         </div>
       </div>
@@ -298,7 +298,7 @@ function doCancel() {
 
             <div v-if="previewCpk !== null" style="margin-top:0.9rem;font-size:0.85rem;color:var(--cv-text-secondary)">
               {{ t.finPreview }}:
-              <strong style="color:var(--cv-amber)">{{ fmt(previewCpk, 4) }} {{ t.egp }}</strong>
+              <strong style="color: var(--cv-amber-text)">{{ fmt(previewCpk, 4) }} {{ t.egp }}</strong>
             </div>
             <div v-if="moreThanIngredients" class="cv-alert cv-alert-warning" style="margin-top:0.7rem;font-size:0.78rem">{{ t.warnMore }}</div>
             <div v-if="serverErrors.length" class="cv-alert cv-alert-danger" style="margin-top:0.7rem;font-size:0.8rem">

@@ -516,7 +516,7 @@ const t = computed(() => lang.value === 'ar' ? {
     flex-shrink: 0;
 }
 .badge-green  { background: rgba(16,185,129,0.15); color: var(--cv-green-bright); }
-.badge-amber  { background: rgba(245,158,11,0.15); color: var(--cv-amber); }
+.badge-amber  { background: rgba(245,158,11,0.15); color: var(--cv-amber-text); }
 .badge-danger { background: rgba(239,68,68,0.15);  color: var(--cv-danger-text); }
 .badge-muted  { background: rgba(148,163,184,0.15); color: var(--cv-text-muted); }
 

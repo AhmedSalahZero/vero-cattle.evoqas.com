@@ -1459,7 +1459,7 @@ const formatCost = (v) => {
     text-decoration: none;
 }
 .page-link:hover:not(.page-link-disabled) { background: var(--cv-bg-hover); color: var(--cv-text-primary); }
-.page-link-active { background: var(--cv-amber-light); border-color: var(--cv-amber-border); color: var(--cv-amber); font-weight: 600; }
+.page-link-active { background: var(--cv-amber-light); border-color: var(--cv-amber-border); color: var(--cv-amber-text); font-weight: 600; }
 .page-link-disabled { opacity: 0.3; cursor: default; }
 
 /* ── Side panels ─────────────────────────────────────────────────── */
@@ -1536,7 +1536,7 @@ const formatCost = (v) => {
     border-radius: 6px;
     background: var(--cv-amber-light);
     border: 1px solid var(--cv-amber-border);
-    color: var(--cv-amber);
+    color: var(--cv-amber-text);
     font-size: 12px; font-weight: 700;
     display: flex; align-items: center; justify-content: center;
     flex-shrink: 0;

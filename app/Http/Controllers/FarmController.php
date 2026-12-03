@@ -108,6 +108,9 @@ class FarmController extends Controller
             );
         }
 
+        // Farm country always follows the owning company's country
+        $validated['country'] = Company::whereKey($validated['company_id'])->value('country') ?? 'EG';
+
         Farm::create($validated);
 
         return redirect()->route('farms.index')
@@ -184,6 +187,9 @@ class FarmController extends Controller
 
         $this->sanitizeNullableFields($request);
         $validated = $this->validateFarm($request, $farm->id);
+
+        // Farm country always follows the owning company's country
+        $validated['country'] = Company::whereKey($farm->company_id)->value('country') ?? $farm->country ?? 'EG';
 
         $farm->update($validated);
 
@@ -279,7 +285,6 @@ class FarmController extends Controller
             'address_ar'     => 'nullable|string|max:255',
             'city'           => 'nullable|string|max:255',
             'region'         => 'nullable|string|max:255',
-            'country'        => 'nullable|string|max:2',
             'latitude'       => 'nullable|numeric|between:-90,90',
             'longitude'      => 'nullable|numeric|between:-180,180',
             'phone'          => 'nullable|string|max:50',

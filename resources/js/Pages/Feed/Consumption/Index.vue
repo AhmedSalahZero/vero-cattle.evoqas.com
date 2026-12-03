@@ -73,6 +73,7 @@ const batchForm = useForm({
     date:       '',
     animal_ids: [],
     notes:      '',
+    confirm_duplicate: false,
     rows:       [{ inventory_item_id: '', location_id: '', qty_kg: '', unit_cost: '' }],
 })
 
@@ -174,7 +175,19 @@ function locLabelShort(l) {
     return (l.farm_id === null || l.farm_id === undefined) ? `🏢 ${name}` : `🏠 ${name}`
 }
 
-function submitBatch() { batchForm.post(route('feed.consumption.batch'), { onSuccess: closeBatch }) }
+// U13: if the server says a record for this lot/date/item already exists, ask before saving again.
+function submitBatch() {
+    batchForm.post(route('feed.consumption.batch'), {
+        preserveScroll: true,
+        onSuccess: () => { batchForm.confirm_duplicate = false; closeBatch() },
+        onError: (errs) => {
+            if (errs.duplicate && window.confirm(errs.duplicate)) {
+                batchForm.confirm_duplicate = true
+                submitBatch()
+            }
+        },
+    })
+}
 
 // 📌 METHODOLOGY REFERENCE: FeedConsumptionBatchStore — live total
 // QA-041: every row is rounded to cents (half up) before adding up — exactly like the server
@@ -827,7 +840,7 @@ const t = computed(() => lang.value === 'ar' ? {
 
 <style scoped>
 .cv-action-btn{width:28px;height:28px;border-radius:.35rem;border:1px solid var(--cv-border);background:transparent;color:var(--cv-text-muted);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s}
-.cv-action-btn-amber:hover{background:color-mix(in srgb,var(--cv-amber) 15%,transparent);color:var(--cv-amber);border-color:var(--cv-amber)}
+.cv-action-btn-amber:hover{background:color-mix(in srgb,var(--cv-amber) 15%,transparent);color: var(--cv-amber-text);border-color:var(--cv-amber)}
 .cv-action-btn-danger:hover{background:color-mix(in srgb,var(--cv-danger-text) 15%,transparent);color:var(--cv-danger-text);border-color:var(--cv-danger-text)}
 .variance-chip{font-size:.72rem;font-weight:600;padding:.15rem .5rem;border-radius:999px}
 .var-over{background:rgba(239,68,68,.12);color:var(--cv-danger-text)}
@@ -862,7 +875,7 @@ const t = computed(() => lang.value === 'ar' ? {
 .row-remove:hover:not(:disabled){background:rgba(239,68,68,.1);color:var(--cv-danger-text);border-color:var(--cv-danger-text)}
 .row-remove:disabled{opacity:.3;cursor:not-allowed}
 .cv-select-sm,.cv-input-sm{padding:.35rem .5rem;font-size:.8rem}
-.add-row-btn{display:flex;align-items:center;justify-content:center;width:100%;font-size:.8rem;font-weight:600;color:var(--cv-amber);background:color-mix(in srgb,var(--cv-amber) 8%,transparent);border:1px dashed color-mix(in srgb,var(--cv-amber) 30%,transparent);border-radius:.45rem;padding:.4rem .85rem;cursor:pointer;transition:all .15s}
+.add-row-btn{display:flex;align-items:center;justify-content:center;width:100%;font-size:.8rem;font-weight:600;color: var(--cv-amber-text);background:color-mix(in srgb,var(--cv-amber) 8%,transparent);border:1px dashed color-mix(in srgb,var(--cv-amber) 30%,transparent);border-radius:.45rem;padding:.4rem .85rem;cursor:pointer;transition:all .15s}
 .add-row-btn:hover{background:color-mix(in srgb,var(--cv-amber) 15%,transparent);border-color:var(--cv-amber)}
 .batch-total{display:flex;align-items:center;justify-content:space-between;padding:.6rem .75rem;background:color-mix(in srgb,var(--cv-blue-text) 8%,transparent);border:1px solid color-mix(in srgb,var(--cv-blue-text) 20%,transparent);border-radius:.45rem;font-size:.8rem;color:var(--cv-text-muted)}
 .batch-total-val{font-size:1rem;font-weight:700;color:var(--cv-blue-text)}

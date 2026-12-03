@@ -18,6 +18,7 @@ class AuthenticatedSessionController extends Controller
 {
     public function __construct(
         private CompanySubscriptionService $sub,
+        private \App\Services\ProductAccessService $access,
     ) {}
 
     /**
@@ -40,7 +41,7 @@ class AuthenticatedSessionController extends Controller
      * company users are rejected cleanly with a translated message
      * rather than landing on the dashboard and getting a different error.
      */
-    public function store(LoginRequest $request): RedirectResponse
+    public function store(LoginRequest $request): \Symfony\Component\HttpFoundation\Response
     {
         $request->authenticate();
 
@@ -75,24 +76,39 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        // Super-admin lands on company list; everyone else on dashboard
+        // Super-admin lands on company list. Everyone else lands according to the
+        // products their company subscribed to: one product → straight into it,
+        // several → the launcher (intro page with one card per product).
         if ($user->is_super_admin) {
             return redirect()->intended(route('companies.index'));
         }
 
-        return redirect()->intended(route('dashboard'));
+        $landing = $this->access->landingRoute($user, Company::find($user->company_id));
+
+        // Analysis & Planning has its own page shell → needs a full page load, not an in-page visit.
+        if ($this->access->isAnalysisRoute($landing) && $request->header('X-Inertia')) {
+            return \Inertia\Inertia::location(route($landing));
+        }
+
+        return redirect()->intended(route($landing));
     }
 
     /**
      * Destroy an authenticated session.
      */
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request): \Symfony\Component\HttpFoundation\Response
     {
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
 
         $request->session()->regenerateToken();
+
+        // The login page lives in the ERP page shell. From a page of another shell (Analysis & Planning)
+        // an in-page visit cannot draw it, so the button would seem dead — ask for a full page load.
+        if ($request->header('X-Inertia')) {
+            return \Inertia\Inertia::location(url('/'));
+        }
 
         return redirect('/');
     }

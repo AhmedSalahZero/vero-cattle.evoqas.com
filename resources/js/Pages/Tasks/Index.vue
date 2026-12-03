@@ -1,7 +1,7 @@
 <template>
   <Head title="My Tasks" />
   <AuthenticatedLayout>
-    <div class="min-h-screen bg-gray-950 text-white">
+    <div class="tk-root min-h-screen bg-gray-950 text-white">
       <!-- QA-084: refused delete / status change -->
       <div v-if="actionError" class="fixed top-4 inset-x-4 z-50 max-w-xl mx-auto bg-red-900/90 border border-red-600 text-red-100 text-sm rounded-lg px-4 py-3 shadow-lg cursor-pointer"
            role="alert" @click="actionError = ''">{{ actionError }}</div>
@@ -534,7 +534,7 @@ function statusCircleClass(s) {
 
 // ── Modal ────────────────────────────────────────────────────────────────────
 function openModal(task = null) {
-  Object.assign(errors, {})
+  Object.keys(errors).forEach(k => delete errors[k])
   if (task) {
     Object.assign(form, {
       title:                  task.title,

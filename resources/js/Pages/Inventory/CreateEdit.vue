@@ -104,7 +104,7 @@ const t = computed(() => lang.value === 'ar' ? {
     sku:'رمز الصنف (SKU)', category:'الفئة',
     unit:'وحدة القياس', unitPreset:'اختر سريع:',
     unitCost:'تكلفة الوحدة (EGP)', reorderPoint:'نقطة إعادة الطلب',
-    feedItem:'ربط بصنف العلف', feedHint:'يظهر فقط عند اختيار فئة علف',
+    feedItem:'ربط بصنف العلف', feedHint:'يربط الصنف ببيانات العلف (بروتين/طاقة/مادة جافة) لحساب معدل التحويل الغذائي بدقة',
     isActive:'نشط', notes:'ملاحظات',
     save:'حفظ', cancel:'إلغاء',
     fanOutNote:'سيُنشأ هذا الصنف في جميع مواقع التخزين المسجّلة برصيد صفر تلقائياً.',
@@ -117,7 +117,7 @@ const t = computed(() => lang.value === 'ar' ? {
     sku:'SKU / Item Code', category:'Category',
     unit:'Unit of Measure', unitPreset:'Quick select:',
     unitCost:'Unit Cost (EGP)', reorderPoint:'Reorder Point',
-    feedItem:'Link to Feed Item', feedHint:'Only for Feed category',
+    feedItem:'Link to Feed Item', feedHint:'Links the item to the feed catalogue (protein / energy / dry matter) so FCR uses real dry matter',
     isActive:'Active', notes:'Notes',
     save:'Save', cancel:'Cancel',
     fanOutNote:'This item will be automatically created at all registered storage locations with zero stock.',
@@ -313,7 +313,7 @@ const t = computed(() => lang.value === 'ar' ? {
                         <h3 class="cv-section-title">{{ t.s3 }}</h3>
 
                         <!-- Feed item link (feed category only) -->
-                        <!-- <div v-if="form.category === 'feed'" class="mb-4">
+                        <div v-if="form.category === 'feed'" class="mb-4">
                             <label class="cv-label">{{ t.feedItem }}</label>
                             <select v-model="form.feed_item_id" class="cv-select">
                                 <option value="">—</option>
@@ -322,7 +322,7 @@ const t = computed(() => lang.value === 'ar' ? {
                                 </option>
                             </select>
                             <p class="cv-hint">{{ t.feedHint }}</p>
-                        </div> -->
+                        </div>
 
                         <!-- Active toggle -->
                         <div class="flex items-center gap-3 mb-4">
@@ -368,7 +368,7 @@ const t = computed(() => lang.value === 'ar' ? {
 .unit-presets { display:flex; flex-wrap:wrap; align-items:center; gap:0.4rem; }
 .preset-label { font-size:0.72rem; color:var(--cv-text-muted); }
 .preset-chip { padding:0.15rem 0.55rem; border-radius:999px; font-size:0.72rem; border:1px solid var(--cv-border); background:transparent; color:var(--cv-text-secondary); cursor:pointer; transition:all 0.15s; }
-.preset-chip:hover { border-color:var(--cv-amber); color:var(--cv-amber); }
+.preset-chip:hover { border-color:var(--cv-amber); color: var(--cv-amber-text); }
 .preset-active { background:var(--cv-amber); color:#000; border-color:var(--cv-amber); font-weight:600; }
 .cv-auto-field { display:flex; align-items:center; gap:0.5rem; padding:0.5rem 0.75rem; background:var(--cv-bg-card-alt); border:1px solid var(--cv-border-md); border-radius:7px; min-height:38px; }
 .cv-auto-badge { font-size:0.65rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; padding:0.15rem 0.45rem; border-radius:4px; background:var(--cv-green-dim); color:var(--cv-green-bright); border:1px solid var(--cv-green-border); white-space:nowrap; }

@@ -93,9 +93,7 @@ const dueSoonCount   = computed(() => {
 // ── Countdown helper ──────────────────────────────────────────────
 function countdownLabel(dateStr) {
     if (!dateStr) return null
-    const today = new Date(); today.setHours(0,0,0,0)
-    const d     = new Date(dateStr); d.setHours(0,0,0,0)
-    const diff  = Math.round((d - today) / 86400000)
+    const diff = dayNumber(dateStr) - dayNumber(localToday())     // whole days, same in every time zone
     if (diff < 0)  return lang.value === 'ar' ? `تأخر ${Math.abs(diff)} يوم`  : `${Math.abs(diff)}d overdue`
     if (diff === 0) return lang.value === 'ar' ? 'اليوم'  : 'Today'
     if (diff <= 30) return lang.value === 'ar' ? `خلال ${diff} يوم` : `in ${diff}d`
@@ -104,9 +102,7 @@ function countdownLabel(dateStr) {
 
 function countdownColor(dateStr) {
     if (!dateStr) return ''
-    const today = new Date(); today.setHours(0,0,0,0)
-    const d     = new Date(dateStr); d.setHours(0,0,0,0)
-    const diff  = Math.round((d - today) / 86400000)
+    const diff = dayNumber(dateStr) - dayNumber(localToday())
     if (diff < 0)   return 'danger'
     if (diff <= 7)  return 'warning'
     if (diff <= 30) return 'info'

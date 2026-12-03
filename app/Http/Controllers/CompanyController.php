@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Company;
+use App\Models\CompanyProduct;
+use App\Services\ProductAccessService;
 use Database\Seeders\ChartOfAccountsSeeder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -26,12 +28,15 @@ use Inertia\Inertia;
 
 class CompanyController extends Controller
 {
+    public function __construct(private ProductAccessService $access) {}
+
     // ── Index — list all companies (super admin only) ─────────────
     public function index(Request $request)
     {
         abort_unless($request->user()->is_super_admin, 403);
 
         $companies = Company::withCount(['farms', 'users'])
+            ->with('products')
             ->orderBy('name_en')
             ->get();
 
@@ -64,10 +69,31 @@ class CompanyController extends Controller
                 ->store('logos/companies', 'public');
         }
 
+        $products = $validated['products'] ?? null;
+        $legacy   = $this->takeLegacyDates($validated);
+        unset($validated['products']);
+
         $company = Company::create($validated);
+
+        // Which products (Cattle ERP / Analysis & Planning) this company subscribed to
+        $this->applyProducts($company, $products, $legacy, isNew: true);
 
         // Seed the standard chart of accounts for this company
         (new ChartOfAccountsSeeder)->seedForCompany($company->id);
+
+        // Open the current fiscal year so the new company can post straight away
+        // (without it every posting screen refuses: "no open fiscal year").
+        $startMonth = max(1, min(12, (int) ($company->fiscal_year_start_month ?: 1)));
+        $today      = \Carbon\Carbon::today();
+        $start      = \Carbon\Carbon::create($today->month >= $startMonth ? $today->year : $today->year - 1, $startMonth, 1);
+        \App\Models\FiscalYear::firstOrCreate(
+            ['company_id' => $company->id, 'year' => $start->year],
+            [
+                'start_date' => $start->toDateString(),
+                'end_date'   => $start->copy()->addYear()->subDay()->toDateString(),
+                'status'     => 'open',
+            ]
+        );
 
         return redirect()->route('companies.index')
             ->with('success', __('messages.company_created'));
@@ -85,6 +111,7 @@ class CompanyController extends Controller
         );
 
         $company->loadCount(['farms', 'users']);
+        $company->load('products');
 
         return Inertia::render('Companies/Show', [
             'company' => $this->formatCompany($company),
@@ -104,6 +131,7 @@ class CompanyController extends Controller
 
         // Load counts so the edit form can show quota status
         $company->loadCount('users');
+        $company->load('products');
 
         return Inertia::render('Companies/CreateEdit', [
             'company' => $this->formatCompany($company),
@@ -132,9 +160,15 @@ class CompanyController extends Controller
                 $validated['max_users'],
                 $validated['is_active'],
                 $validated['subscription_starts_at'],
-                $validated['subscription_ends_at']
+                $validated['subscription_ends_at'],
+                $validated['products']
             );
         }
+
+        // Subscription dates now live on the product rows (see ProductAccessService).
+        $products = $validated['products'] ?? null;
+        $legacy   = $this->takeLegacyDates($validated);
+        unset($validated['products']);
 
         // Handle logo upload
         if ($request->hasFile('logo')) {
@@ -147,6 +181,10 @@ class CompanyController extends Controller
         }
 
         $company->update($validated);
+
+        if ($authUser->is_super_admin) {
+            $this->applyProducts($company, $products, $legacy, isNew: false);
+        }
 
         return redirect()->route('companies.index')
             ->with('success', __('messages.company_updated'));
@@ -190,8 +228,13 @@ class CompanyController extends Controller
 
         session(['selected_company_id' => $company->id]);
 
-        return redirect()->route('dashboard')
-            ->with('success', 'Entered ' . ($company->name_en ?? $company->name_ar));
+        $request->session()->flash('success', 'Entered ' . ($company->name_en ?? $company->name_ar));
+
+        // One product → straight into it; several → the launcher.
+        return $this->access->redirectTo(
+            $request,
+            $this->access->landingRoute($request->user(), $company)
+        );
     }
 
     // ── Exit company context (Super Admin only) ───────────────────
@@ -243,6 +286,64 @@ class CompanyController extends Controller
         return back()->with('success', __('messages.accounting_mode_updated'));
     }
 
+    // ── Private: the two old subscription date fields ─────────────
+    //  Older callers (and old tests) still send subscription_starts_at / _ends_at.
+    //  They are removed from $validated and handed back so they can be treated
+    //  as the Cattle ERP dates.  Returns null when neither was sent.
+    private function takeLegacyDates(array &$validated): ?array
+    {
+        $has = array_key_exists('subscription_starts_at', $validated)
+            || array_key_exists('subscription_ends_at', $validated);
+
+        $out = $has ? [
+            'starts_at' => $validated['subscription_starts_at'] ?? null,
+            'ends_at'   => $validated['subscription_ends_at'] ?? null,
+        ] : null;
+
+        unset($validated['subscription_starts_at'], $validated['subscription_ends_at']);
+
+        return $out;
+    }
+
+    // ── Private: save the products a company subscribed to ────────
+    //  1. Form sent `products`        → use it.
+    //  2. Old-style date fields only  → they are the Cattle ERP dates.
+    //  3. New company, nothing sent   → Cattle ERP on, Analysis & Planning off (as before).
+    private function applyProducts(Company $company, ?array $products, ?array $legacy, bool $isNew): void
+    {
+        if ($products !== null) {
+            $input = [];
+            foreach (CompanyProduct::ALL as $key) {
+                $row = $products[$key] ?? [];
+                $input[$key] = [
+                    'enabled'   => filter_var($row['enabled'] ?? false, FILTER_VALIDATE_BOOLEAN),
+                    'starts_at' => $row['starts_at'] ?? null,
+                    'ends_at'   => $row['ends_at'] ?? null,
+                ];
+            }
+            $this->access->saveProducts($company, $input);
+            return;
+        }
+
+        if (! $isNew && $legacy === null) {
+            return; // nothing about subscriptions was sent
+        }
+
+        $input = $isNew
+            ? [CompanyProduct::CATTLE_ERP => ['enabled' => true], CompanyProduct::CATTLE_AP => ['enabled' => false]]
+            : $this->access->currentAsInput($company);
+
+        if ($legacy !== null) {
+            $input[CompanyProduct::CATTLE_ERP] = [
+                'enabled'   => true,
+                'starts_at' => $legacy['starts_at'],
+                'ends_at'   => $legacy['ends_at'],
+            ];
+        }
+
+        $this->access->saveProducts($company, $input);
+    }
+
     // ── Private: format a company for the frontend ────────────────
     //  Always use this so Vue pages receive a consistent shape.
     private function formatCompany(Company $company): array
@@ -268,6 +369,11 @@ class CompanyController extends Controller
             // ── Subscription fields ───────────────────────────────
             'subscription_starts_at'  => $company->subscription_starts_at?->format('Y-m-d'),
             'subscription_ends_at'    => $company->subscription_ends_at?->format('Y-m-d'),
+
+            // ── Products (Cattle ERP / Cattle Analysis & Planning) ─
+            // enabled = switched on · starts_at / ends_at = its own validity dates
+            'products'                => $this->access->currentAsInput($company),
+            'active_products'         => $this->access->activeProducts($company),
 
             // ── User quota (NEW) ──────────────────────────────────
             // null = unlimited; integer = cap set by super admin
@@ -314,6 +420,14 @@ class CompanyController extends Controller
             // null  = unlimited (no cap)
             // 1–999 = maximum users this company admin may create
             'max_users' => 'nullable|integer|min:1|max:999',
+
+            // ── Products the company subscribed to ────────────────
+            'products'                          => 'nullable|array',
+            'products.*.enabled'                => 'nullable|boolean',
+            'products.*.starts_at'              => 'nullable|date',
+            'products.*.ends_at'                => 'nullable|date',
+            'products.cattle_erp.ends_at'       => ['nullable', 'date', 'after_or_equal:products.cattle_erp.starts_at'],
+            'products.cattle_ap.ends_at'        => ['nullable', 'date', 'after_or_equal:products.cattle_ap.starts_at'],
         ]);
     }
 }

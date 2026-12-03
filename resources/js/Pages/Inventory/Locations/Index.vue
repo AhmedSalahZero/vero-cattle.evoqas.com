@@ -45,8 +45,8 @@ function typeLabel(type) {
         warehouse:    { icon: '🏭', label: lang.value === 'ar' ? 'مستودع'      : 'Warehouse',    color: 'var(--cv-blue-text)' },
         store_room:   { icon: '🏠', label: lang.value === 'ar' ? 'غرفة تخزين'  : 'Store Room',   color: 'var(--cv-green-bright)' },
         cold_storage: { icon: '❄️', label: lang.value === 'ar' ? 'تخزين بارد'  : 'Cold Storage', color: 'var(--cv-blue-text)' },
-        cabinet:      { icon: '🗄️', label: lang.value === 'ar' ? 'خزانة'       : 'Cabinet',      color: 'var(--cv-amber)' },
-        shed:         { icon: '🏗️', label: lang.value === 'ar' ? 'سقيفة'       : 'Shed',         color: 'var(--cv-amber)' },
+        cabinet:      { icon: '🗄️', label: lang.value === 'ar' ? 'خزانة'       : 'Cabinet',      color: 'var(--cv-amber-text)' },
+        shed:         { icon: '🏗️', label: lang.value === 'ar' ? 'سقيفة'       : 'Shed',         color: 'var(--cv-amber-text)' },
         other:        { icon: '📦', label: lang.value === 'ar' ? 'أخرى'        : 'Other',        color: 'var(--cv-text-muted)' },
     }
     return map[type] ?? map.other

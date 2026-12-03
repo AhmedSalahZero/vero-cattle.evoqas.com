@@ -585,7 +585,7 @@ function submit() {
 
 /* ── Hero ────────────────────────────────────────── */
 .bcv-hero {
-    background: linear-gradient(135deg, #0a1f11 0%, #0d2b18 60%, #0e1f13 100%);
+    background: var(--cv-hero-grad);
     border-bottom: 1px solid var(--cv-green-border);
     padding: 1.75rem 2rem 1.5rem;
     position: relative;
@@ -627,7 +627,7 @@ function submit() {
     font-weight: 700;
     letter-spacing: .12em;
     text-transform: uppercase;
-    color: var(--cv-amber);
+    color: var(--cv-amber-text);
     margin-bottom: .25rem;
 }
 .bcv-title {

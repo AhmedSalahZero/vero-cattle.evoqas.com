@@ -49,9 +49,6 @@ const canDelete    = computed(() => !isCreate.value && can('delete farms'))
 // BUG FIX: Non-super-admin company_id must be set from myCompanyId.
 // The <input type="hidden" :value="..."> does NOT update form.company_id —
 // it only renders a DOM element. We must set it directly on the form object.
-if (!isSuperAdmin.value && !form.company_id && props.myCompanyId) {
-    form.company_id = props.myCompanyId
-}
 
 const companyLabel = (c) => lang.value === 'ar' ? (c.name_ar || c.name_en) : (c.name_en || c.name_ar)
 
@@ -73,7 +70,6 @@ const form = useForm({
     address_ar:    props.farm?.address_ar    ?? '',
     city:          props.farm?.city          ?? '',
     region:        props.farm?.region        ?? '',
-    country:       props.farm?.country       ?? '',
     latitude:      props.farm?.latitude      ?? '',
     longitude:     props.farm?.longitude     ?? '',
     phone:         props.farm?.phone         ?? '',
@@ -84,6 +80,9 @@ const form = useForm({
     notes_ar:      props.farm?.notes_ar      ?? '',
     is_active:     props.farm?.is_active     ?? true,
 })
+if (!isSuperAdmin.value && !form.company_id && props.myCompanyId) {
+    form.company_id = props.myCompanyId
+}
 
 const submit = () => {
     if (isCreate.value) { form.post(route('farms.store')) }
@@ -217,7 +216,7 @@ const toggleActive = () => {
                         <div class="cv-field">
                             <label class="cv-label">{{ lang === 'ar' ? 'المدينة' : 'City' }}</label>
                             <input v-model="form.city" type="text" class="cv-input"
-                                   :placeholder="lang === 'ar' ? 'مثال: الرياض' : 'e.g. Riyadh'"
+                                   :placeholder="lang === 'ar' ? 'مثال: بنها' : 'e.g. Benha'"
                                    :dir="lang === 'ar' ? 'rtl' : 'ltr'"/>
                             <span v-if="form.errors.city" class="cv-field-error">{{ form.errors.city }}</span>
                         </div>
@@ -226,20 +225,10 @@ const toggleActive = () => {
                         <div class="cv-field">
                             <label class="cv-label">{{ lang === 'ar' ? 'المنطقة / المحافظة' : 'Region / Province' }}</label>
                             <input v-model="form.region" type="text" class="cv-input"
-                                   :placeholder="lang === 'ar' ? 'مثال: منطقة الرياض' : 'e.g. Riyadh Province'"
+                                   :placeholder="lang === 'ar' ? 'مثال: القليوبية' : 'e.g. Qalyubia'"
                                    :dir="lang === 'ar' ? 'rtl' : 'ltr'"/>
                             <span v-if="form.errors.region" class="cv-field-error">{{ form.errors.region }}</span>
                         </div>
-
-                        <!-- Country — always LTR ISO code -->
-                        <div class="cv-field">
-                            <label class="cv-label">{{ lang === 'ar' ? 'الدولة (رمز ISO)' : 'Country (ISO Code)' }}</label>
-                            <input v-model="form.country" type="text" maxlength="2" class="cv-input"
-                                   placeholder="SA" dir="ltr" style="max-width:120px;text-transform:uppercase;letter-spacing:.1em"/>
-                            <span v-if="form.errors.country" class="cv-field-error">{{ form.errors.country }}</span>
-                        </div>
-
-                        <div/><!-- spacer -->
 
                         <!-- Latitude — always LTR, optional -->
                         <div class="cv-field">
@@ -248,7 +237,7 @@ const toggleActive = () => {
                                 <span class="optional-hint">{{ lang === 'ar' ? '(اختياري)' : '(optional)' }}</span>
                             </label>
                             <input v-model="form.latitude" type="number" step="0.000001"
-                                   class="cv-input num-input" placeholder="24.7136" dir="ltr"/>
+                                   class="cv-input num-input" placeholder="30.4659" dir="ltr"/>
                             <span v-if="form.errors.latitude" class="cv-field-error">{{ form.errors.latitude }}</span>
                         </div>
 
@@ -259,7 +248,7 @@ const toggleActive = () => {
                                 <span class="optional-hint">{{ lang === 'ar' ? '(اختياري)' : '(optional)' }}</span>
                             </label>
                             <input v-model="form.longitude" type="number" step="0.000001"
-                                   class="cv-input num-input" placeholder="46.6753" dir="ltr"/>
+                                   class="cv-input num-input" placeholder="31.1848" dir="ltr"/>
                             <span v-if="form.errors.longitude" class="cv-field-error">{{ form.errors.longitude }}</span>
                         </div>
                     </div>
@@ -279,7 +268,7 @@ const toggleActive = () => {
                         <div class="cv-field">
                             <label class="cv-label">{{ lang === 'ar' ? 'رقم الهاتف' : 'Phone Number' }}</label>
                             <input v-model="form.phone" type="tel" class="cv-input"
-                                   placeholder="+966 11 000 0000" dir="ltr"/>
+                                   placeholder="+20 10 0000 0000" dir="ltr"/>
                             <span v-if="form.errors.phone" class="cv-field-error">{{ form.errors.phone }}</span>
                         </div>
                         <!-- Email — always LTR -->
@@ -463,7 +452,7 @@ width: 100%; padding: 0.5rem 0.75rem;
     background:linear-gradient(135deg, var(--cv-green-deep), var(--cv-green));
     border:1px solid var(--cv-green-border); color:var(--cv-green-bright);
 }
-.sec-num-amber { background:linear-gradient(135deg,rgba(232,160,48,.08),rgba(232,160,48,.18)); border-color:var(--cv-amber-border); color:var(--cv-amber); }
+.sec-num-amber { background:linear-gradient(135deg,rgba(232,160,48,.08),rgba(232,160,48,.18)); border-color:var(--cv-amber-border); color: var(--cv-amber-text); }
 .sec-title { font-size:.9375rem; font-weight:600; color:var(--cv-text-primary); margin-bottom:.2rem; }
 .sec-sub   { font-size:.8125rem; color:var(--cv-text-muted); }
 

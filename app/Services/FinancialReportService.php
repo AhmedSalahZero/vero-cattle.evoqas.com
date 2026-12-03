@@ -324,57 +324,36 @@ class FinancialReportService
             $totalD = (string)($row->total_debit  ?? '0');
             $totalC = (string)($row->total_credit ?? '0');
 
-            // Debit-normal (asset): balance = debit − credit
-            // Credit-normal (liability, equity): balance = credit − debit
-            $balanceMap[$acc->id] = ($acc->normal_balance === 'debit')
+            // Sign follows the SECTION the account is presented in, not its
+            // own normal_balance: assets are always debit − credit, so a
+            // contra-asset (e.g. Accumulated Depreciation, credit-normal)
+            // comes out NEGATIVE and is deducted from Total Assets.
+            // Liabilities and equity are credit − debit.
+            $balanceMap[$acc->id] = ($acc->type === 'asset')
                 ? bcsub($totalD, $totalC, 4)
                 : bcsub($totalC, $totalD, 4);
         }
 
-        // Step 4 — Code-prefix rollup.
-        //
-        // For every posting account (leaf), find all group header accounts
-        // in the same type whose code is a strict prefix of the leaf's code.
-        // Add the leaf's balance into each matching ancestor.
-        //
-        // Example: leaf code "1110001" matches headers "1110", "1100", "1000"
-        // (if those exist), and each gets the leaf balance added.
-        //
-        // This approach is immune to missing or incorrect parent_id FK values,
-        // which is the root cause of the previous fix not working.
-        //
-        // We iterate accounts ordered by code length DESC (longest first),
-        // so leaves are processed before intermediate nodes. This means an
-        // intermediate node's own balance (from its own journal entries, if any)
-        // is already set when it becomes an "ancestor" for even-shorter codes.
+        // Step 4 — Rollup: every posting account's balance is added to each of its
+        //          ancestors (by parent_id) so group headers show their totals.
 
         // Separate posting leaves from group headers for clarity
         $postingAccounts = $allAccounts->where('allow_direct_posting', true);
         $groupHeaders    = $allAccounts->where('allow_direct_posting', false);
 
+        // Rollup follows parent_id (the real tree). Code-prefix matching is wrong
+        // for this chart: '1120' is a child of '1100' but does not start with it.
+        $byId = $allAccounts->keyBy('id');
         foreach ($postingAccounts as $leaf) {
-            $leafCode    = $leaf->code;
             $leafBalance = $balanceMap[$leaf->id] ?? '0';
-
-            // Skip leaves with zero balance — nothing to roll up
             if (bccomp($leafBalance, '0', 4) === 0) {
                 continue;
             }
-
-            foreach ($groupHeaders as $header) {
-                // A header is an ancestor of this leaf if the leaf code
-                // starts with the header's code AND the codes are different.
-                if (
-                    $header->type === $leaf->type &&
-                    $header->code !== $leafCode &&
-                    str_starts_with($leafCode, $header->code)
-                ) {
-                    $balanceMap[$header->id] = bcadd(
-                        $balanceMap[$header->id] ?? '0',
-                        $leafBalance,
-                        4
-                    );
-                }
+            $pid   = $leaf->parent_id;
+            $guard = 0;
+            while ($pid !== null && isset($byId[$pid]) && $guard++ < 20) {
+                $balanceMap[$pid] = bcadd($balanceMap[$pid] ?? '0', $leafBalance, 4);
+                $pid = $byId[$pid]->parent_id;
             }
         }
 
@@ -418,35 +397,12 @@ class FinancialReportService
                 ];
             }
 
-            $nodeCode    = $node->code;
-            $nodeCodeLen = strlen($nodeCode);
+            // Direct children = accounts in this pool whose parent_id is this node.
+            $children = $pool->filter(fn($a) => (int) $a->parent_id === (int) $node->id)
+                ->sortBy('code')->values();
 
-            // All descendants: code starts with $nodeCode and is longer.
-            $descendants = $pool->filter(fn($a) =>
-                strlen($a->code) > $nodeCodeLen &&
-                str_starts_with($a->code, $nodeCode)
-            )->sortBy('code')->values();
-
-            if ($descendants->isEmpty()) {
-                return $out;
-            }
-
-            // Direct children of $node = descendants that have no intermediate
-            // ancestor in $descendants between themselves and $node.
-            // i.e. no other descendant's code is a strict prefix of this account's code.
-            foreach ($descendants as $desc) {
-                $isDirectChild = true;
-                foreach ($descendants as $other) {
-                    if ($other->id === $desc->id)                    continue;
-                    if (strlen($other->code) >= strlen($desc->code)) continue;
-                    if (str_starts_with($desc->code, $other->code)) {
-                        $isDirectChild = false;
-                        break;
-                    }
-                }
-                if ($isDirectChild) {
-                    $out = array_merge($out, $emitSubtree($desc, $depth + 1, $descendants));
-                }
+            foreach ($children as $child) {
+                $out = array_merge($out, $emitSubtree($child, $depth + 1, $pool));
             }
 
             return $out;
@@ -459,15 +415,11 @@ class FinancialReportService
         foreach (['asset', 'liability', 'equity'] as $type) {
             $typeAccounts = $sorted->filter(fn($a) => $a->type === $type)->values();
 
-            // Root accounts = those with no shorter-code ancestor in this type's set.
-            $roots = $typeAccounts->filter(function ($acc) use ($typeAccounts) {
-                foreach ($typeAccounts as $other) {
-                    if ($other->id === $acc->id)                    continue;
-                    if (strlen($other->code) >= strlen($acc->code)) continue;
-                    if (str_starts_with($acc->code, $other->code))  return false;
-                }
-                return true;
-            })->sortBy('code')->values();
+            // Roots = accounts with no parent, or whose parent is not in this type's set.
+            $ids   = $typeAccounts->pluck('id')->all();
+            $roots = $typeAccounts->filter(
+                fn($acc) => $acc->parent_id === null || !in_array($acc->parent_id, $ids)
+            )->sortBy('code')->values();
 
             $section = [];
             foreach ($roots as $root) {

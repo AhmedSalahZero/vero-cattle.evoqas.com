@@ -13,6 +13,21 @@ class HandleInertiaRequests extends Middleware
     protected $rootView = 'app';
 
     /**
+     * Analysis & Planning pages (route names ap.*) use their own page shell
+     * (resources/views/analysis.blade.php) with their own look.
+     * The public share-link pages (route names shared.*) use a shell of their own that has no signed-in user
+     * in it (resources/views/shared.blade.php). Everything else uses the ERP shell.
+     */
+    public function rootView(Request $request): string
+    {
+        if ($request->routeIs('shared.*')) {
+            return 'shared';
+        }
+
+        return $request->routeIs('ap.*') ? 'analysis' : 'app';
+    }
+
+    /**
      * Determine the current asset version.
      */
     public function version(Request $request): ?string
@@ -95,7 +110,7 @@ class HandleInertiaRequests extends Middleware
                     // Required by AuthenticatedLayout for RTL/LTR.
                     'language'       => $user->language ?? 'en',
 
-                    'theme'          => $user->theme ?? 'dark',
+                    'theme'          => $user->theme ?? 'light',
 
                     // Bilingual job title columns (no single job_title column).
                     'job_title_en'   => $user->job_title_en,
@@ -106,6 +121,13 @@ class HandleInertiaRequests extends Middleware
                     'permissions'    => $permissions,
                 ] : null,
             ],
+
+           // Products the user's company may use today (cattle_erp, cattle_ap).
+            // Used by the layouts to show a "Products" link when there is more than one.
+            'products' => $user
+                ? app(\App\Services\ProductAccessService::class)
+                    ->activeProducts(app(\App\Services\ProductAccessService::class)->companyFor($request))
+                : [],
 
            'flash' => [
                 'success' => $request->session()->get('success'),

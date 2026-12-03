@@ -168,7 +168,7 @@ onMounted(() => {
             <div class="cv-page-hero-eyebrow">{{ lang === 'ar' ? 'المشتريات' : 'Procurement' }}</div>
             <div class="cv-page-hero-title">
                 {{ lang === 'ar' ? 'تفاصيل أمر الشراء' : 'Purchase Order Detail' }}
-                <span style="color:var(--cv-amber);font-size:1rem;margin-inline-start:8px">
+                <span style="color: var(--cv-amber-text);font-size:1rem;margin-inline-start:8px">
                     {{ po.po_reference || ('#' + po.id) }}
                 </span>
             </div>
@@ -178,7 +178,7 @@ onMounted(() => {
                 <span v-if="isCattle && po.lot"> · {{ po.lot.name }}</span>
                 <!-- PO type pill -->
                 <span :style="isInventory
-                    ? 'margin-inline-start:8px;font-size:.7rem;font-weight:600;color:var(--cv-amber);background:var(--cv-amber-light);border:1px solid var(--cv-amber-border);padding:2px 8px;border-radius:4px'
+                    ? 'margin-inline-start:8px;font-size:.7rem;font-weight:600;color: var(--cv-amber-text);background:var(--cv-amber-light);border:1px solid var(--cv-amber-border);padding:2px 8px;border-radius:4px'
                     : 'margin-inline-start:8px;font-size:.7rem;font-weight:600;color:var(--cv-green-bright);background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.25);padding:2px 8px;border-radius:4px'">
                     {{ isInventory ? (lang === 'ar' ? 'مخزون' : 'Inventory') : (lang === 'ar' ? 'ماشية' : 'Cattle') }}
                 </span>
@@ -232,7 +232,7 @@ onMounted(() => {
                 <!-- Force Close -->
                 <button v-if="canEdit && po.can_force_close"
                         class="cv-btn cv-btn-ghost"
-                        style="color:var(--cv-amber);border-color:var(--cv-amber-border)"
+                        style="color: var(--cv-amber-text);border-color:var(--cv-amber-border)"
                         @click="openForceClose">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
                          stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px">
@@ -309,7 +309,7 @@ onMounted(() => {
                     <div class="grid gap-4" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">
                         <div>
                             <div style="font-size:.65rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--cv-text-muted);margin-bottom:3px">{{ lang === 'ar' ? 'رقم الأمر' : 'PO Number' }}</div>
-                            <div style="font-weight:700;color:var(--cv-amber)">{{ po.po_reference || '—' }}</div>
+                            <div style="font-weight:700;color: var(--cv-amber-text)">{{ po.po_reference || '—' }}</div>
                         </div>
                         <div>
                             <div style="font-size:.65rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--cv-text-muted);margin-bottom:3px">{{ lang === 'ar' ? 'تاريخ الأمر' : 'PO Date' }}</div>
@@ -317,7 +317,7 @@ onMounted(() => {
                         </div>
                         <div>
                             <div style="font-size:.65rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--cv-text-muted);margin-bottom:3px">{{ lang === 'ar' ? 'تاريخ الاستحقاق' : 'Due Date' }}</div>
-                            <div style="color:var(--cv-amber);font-weight:500">{{ po.due_date || '—' }}</div>
+                            <div style="color: var(--cv-amber-text);font-weight:500">{{ po.due_date || '—' }}</div>
                         </div>
                         <div>
                             <div style="font-size:.65rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--cv-text-muted);margin-bottom:3px">{{ lang === 'ar' ? 'المورد' : 'Supplier' }}</div>
@@ -439,11 +439,11 @@ onMounted(() => {
                         </div>
                         <div class="flex justify-between items-center" style="padding-bottom:.4rem;border-bottom:1px solid var(--cv-border)">
                             <span style="font-size:.8rem;color:var(--cv-text-secondary)">{{ lang === 'ar' ? 'الشحن' : 'Freight' }}</span>
-                            <span style="font-weight:600;color:var(--cv-amber)">{{ fmt(po.freight_cost) }}</span>
+                            <span style="font-weight:600;color: var(--cv-amber-text)">{{ fmt(po.freight_cost) }}</span>
                         </div>
                         <div class="flex justify-between items-center" style="padding-bottom:.4rem;border-bottom:1px solid var(--cv-border)">
                             <span style="font-size:.8rem;color:var(--cv-text-secondary)">{{ lang === 'ar' ? 'تكاليف أخرى' : 'Other Costs' }}</span>
-                            <span style="font-weight:600;color:var(--cv-amber)">{{ fmt(po.other_costs) }}</span>
+                            <span style="font-weight:600;color: var(--cv-amber-text)">{{ fmt(po.other_costs) }}</span>
                         </div>
                         <div class="flex justify-between items-center" style="padding-top:.25rem">
                             <span style="font-size:.78rem;font-weight:700;color:var(--cv-text-primary)">
@@ -686,7 +686,7 @@ onMounted(() => {
                     <div style="font-size:.8rem;color:var(--cv-text-muted);margin-bottom:.75rem">
                         {{ lang === 'ar' ? 'لم يتم استلام بضاعة بعد' : 'No items received yet' }}
                     </div>
-                    <div v-if="canReceive && canReceiveNow" style="font-size:.75rem;color:var(--cv-amber);margin-top:.25rem">
+                    <div v-if="canReceive && canReceiveNow" style="font-size:.75rem;color: var(--cv-amber-text);margin-top:.25rem">
                         {{ lang === 'ar' ? '← استخدم زر «استلام» بجانب كل صنف في الجدول أعلاه' : '← Use the Receive button next to each item in the table above' }}
                     </div>
                 </div>
@@ -727,7 +727,7 @@ onMounted(() => {
                                 style="border-bottom:1px solid var(--cv-border)"
                                 @mouseover="$event.currentTarget.style.background='var(--cv-bg-hover)'"
                                 @mouseleave="$event.currentTarget.style.background=''">
-                                <td style="padding:.65rem 1rem;font-weight:600;color:var(--cv-amber)">{{ inv.reference || ('#' + inv.id) }}</td>
+                                <td style="padding:.65rem 1rem;font-weight:600;color: var(--cv-amber-text)">{{ inv.reference || ('#' + inv.id) }}</td>
                                 <td style="padding:.65rem 1rem;color:var(--cv-text-secondary)">{{ inv.date }}</td>
                                 <td style="padding:.65rem 1rem;text-align:end;font-weight:700;color:var(--cv-blue-text)">{{ fmt(inv.total) }}</td>
                                 <td style="padding:.65rem 1rem;text-align:end;color:var(--cv-green-bright)">{{ fmt(inv.paid) }}</td>

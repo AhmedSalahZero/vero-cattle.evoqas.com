@@ -133,7 +133,7 @@ function doDelete() {
       <div class="grid gap-3 mb-5" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
         <div class="cv-stat-card cv-stat-card-amber">
           <div style="font-size:0.68rem;color:var(--cv-text-muted);margin-bottom:0.2rem">{{ t.kpiProgress }}</div>
-          <div style="font-size:1.35rem;font-weight:700;color:var(--cv-amber)">{{ fmtNum(counts.in_progress, 0) }}</div>
+          <div style="font-size:1.35rem;font-weight:700;color: var(--cv-amber-text)">{{ fmtNum(counts.in_progress, 0) }}</div>
         </div>
         <div class="cv-stat-card">
           <div style="font-size:0.68rem;color:var(--cv-text-muted);margin-bottom:0.2rem">{{ t.kpiDraft }}</div>
@@ -190,7 +190,7 @@ function doDelete() {
             <tr v-for="b in batches.data" :key="b.id">
               <td class="text-start">
                 <Link :href="route('feed.mixing.show', b.id)"
-                      style="font-weight:700;color:var(--cv-amber);font-family:monospace">{{ b.reference }}</Link>
+                      style="font-weight:700;color: var(--cv-amber-text);font-family:monospace">{{ b.reference }}</Link>
               </td>
               <td class="text-start" style="white-space:nowrap;color:var(--cv-text-muted)">{{ b.start_date }}</td>
               <td class="text-start">

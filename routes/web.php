@@ -42,28 +42,143 @@ use App\Http\Controllers\AnalyticsReportController;
 use App\Http\Controllers\FarmCostAllocationController;
 use App\Http\Controllers\StatementController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\LauncherController;
+use App\Http\Controllers\AnalysisController;
+use App\Http\Controllers\AnalysisDataController;
+use App\Http\Controllers\AnalysisOverviewController;
+use App\Http\Controllers\AnalysisPivotController;
+use App\Http\Controllers\AnalysisStudyController;
+use App\Http\Controllers\AnalysisReportController;
+use App\Http\Controllers\SharedStudyController;
 
 // ══════════════════════════════════════════════════════
 // PUBLIC — Welcome / Login redirect
 // ══════════════════════════════════════════════════════
-Route::get('/', function () {
+Route::get('/', function (\Illuminate\Http\Request $request) {
     if (auth()->check()) {
-        $user = auth()->user();
-        if ($user->is_super_admin) {
-            return redirect()->route('companies.index');
-        }
-        return redirect()->route('dashboard');
+        // Where to go depends on the products the company subscribed to:
+        // one product → straight in, several → the launcher (intro page).
+        $access = app(\App\Services\ProductAccessService::class);
+        return $access->redirectTo(
+            $request,
+            $access->landingRoute(auth()->user(), $access->companyFor($request))
+        );
     }
     return redirect()->route('login');
 });
 
 // ══════════════════════════════════════════════════════
+// PUBLIC — a Financial Study opened through a share link (phase F8)
+// No login. Read-only: GET routes only. The token in the address is the only key.
+// Wrong, deleted and expired tokens all get the same "expired or removed" answer (410).
+// ══════════════════════════════════════════════════════
+Route::prefix('shared/{token}')->name('shared.')
+    ->middleware(['throttle:120,1', \App\Http\Middleware\SharedViewHeaders::class])
+    ->where(['token' => '[^/]+'])
+    ->group(function () {
+        Route::get('/',          [SharedStudyController::class, 'show'])->name('show');
+        Route::get('/plan',      [SharedStudyController::class, 'planOpen'])->name('plan');
+        Route::get('/plan/calc', [SharedStudyController::class, 'planCalc'])->name('plan.calc');
+        Route::get('/fin',       [SharedStudyController::class, 'finOpen'])->name('fin');
+        Route::get('/fin/calc',  [SharedStudyController::class, 'finCalc'])->name('fin.calc');
+        Route::get('/var',       [SharedStudyController::class, 'varOpen'])->name('var');
+        Route::get('/var/calc',  [SharedStudyController::class, 'varCalc'])->name('var.calc');
+    });
+
+// ══════════════════════════════════════════════════════
 // AUTHENTICATED ROUTES
 // ══════════════════════════════════════════════════════
-Route::middleware(['auth', \App\Http\Middleware\CheckSubscriptionActive::class])->group(function () {
+Route::middleware(['auth', \App\Http\Middleware\CheckSubscriptionActive::class, 'erp.access'])->group(function () {
 
     // ── Dashboard ──────────────────────────────────────
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // ── Launcher (intro page after login) ──────────────────────────
+    // Shows one card per product the company subscribed to.
+    Route::get('/launcher', [LauncherController::class, 'index'])->name('launcher');
+
+    // ── Cattle Analysis & Planning ─────────────────────────────────
+    // Own page shell and look (resources/css/financial-studio.css).
+    // 'product:cattle_ap' → only companies subscribed to Analysis & Planning.
+    Route::prefix('analysis')->name('ap.')->middleware('product:cattle_ap')->group(function () {
+        Route::get('/',                 [AnalysisController::class, 'home'])->name('home');
+        Route::get('/settings',         [AnalysisController::class, 'settings'])->name('settings');
+        Route::put('/settings',         [AnalysisController::class, 'updateSettings'])->name('settings.update');
+        Route::get('/overview',         [AnalysisOverviewController::class, 'data'])->name('overview.data');   // JSON for the Overview
+
+        // Reports tab — 22 analytical reports (page, catalogue JSON, one report JSON, Excel export)
+        Route::get('/reports',          [AnalysisController::class, 'reports'])->name('reports');
+        Route::prefix('reports')->name('reports.')->group(function () {
+            Route::get('/catalog',             [AnalysisReportController::class, 'catalog'])->name('catalog');
+            Route::get('/{id}/export',         [AnalysisReportController::class, 'export'])->where('id', '[spre][0-9]')->name('export');
+            Route::get('/{id}',                [AnalysisReportController::class, 'run'])->where('id', '[spre][0-9]')->name('run');
+        });
+
+        // More Analysis tab — the pivot builder (page, meta, filter values, run, drill-down, Excel export)
+        Route::get('/pivot',            [AnalysisController::class, 'pivot'])->name('pivot');
+        Route::prefix('pivot')->name('pivot.')->group(function () {
+            Route::get('/meta',                      [AnalysisPivotController::class, 'meta'])->name('meta');
+            Route::get('/values/{mode}/{dim}',       [AnalysisPivotController::class, 'values'])->name('values');
+            Route::post('/run',                      [AnalysisPivotController::class, 'run'])->name('run');
+            Route::post('/drill',                    [AnalysisPivotController::class, 'drill'])->name('drill');
+            Route::get('/export',                    [AnalysisPivotController::class, 'export'])->name('export');
+        });
+
+        // Financial Studies tab — many studies per company; each has 13 steps, Variance and Share
+        Route::prefix('studies')->name('studies')->group(function () {
+            Route::get('/',                          [AnalysisStudyController::class, 'index']);
+            Route::post('/',                         [AnalysisStudyController::class, 'store'])->name('.store');
+            Route::get('/{study}',                   [AnalysisStudyController::class, 'show'])->whereNumber('study')->name('.show');
+            Route::put('/{study}',                   [AnalysisStudyController::class, 'update'])->whereNumber('study')->name('.update');
+            Route::put('/{study}/plan-bar',          [AnalysisStudyController::class, 'planBar'])->whereNumber('study')->name('.plan-bar');
+            Route::post('/{study}/duplicate',        [AnalysisStudyController::class, 'duplicate'])->whereNumber('study')->name('.duplicate');
+            Route::delete('/{study}',                [AnalysisStudyController::class, 'destroy'])->whereNumber('study')->name('.destroy');
+            Route::get('/{study}/docs/{doc}',        [AnalysisStudyController::class, 'docShow'])->whereNumber('study')->where('doc', 'plan|fin|var')->name('.doc');
+            Route::put('/{study}/docs/{doc}',        [AnalysisStudyController::class, 'docSave'])->whereNumber('study')->where('doc', 'plan|fin|var')->name('.doc.save');
+            // F1: the plan (Assumptions and Purchase Plan)
+            Route::get('/{study}/plan',              [AnalysisStudyController::class, 'planOpen'])->whereNumber('study')->name('.plan');
+            Route::post('/{study}/plan/calc',        [AnalysisStudyController::class, 'planCalc'])->whereNumber('study')->name('.plan.calc');
+            Route::post('/{study}/plan/reseed',      [AnalysisStudyController::class, 'planReseed'])->whereNumber('study')->name('.plan.reseed');
+            Route::post('/{study}/plan/type',        [AnalysisStudyController::class, 'planType'])->whereNumber('study')->name('.plan.type');
+            Route::post('/{study}/plan/cycle',       [AnalysisStudyController::class, 'planCycle'])->whereNumber('study')->name('.plan.cycle');
+            // F4: the finance document (Manpower, Expenses, CAPEX & Fixed Assets)
+            Route::get('/{study}/fin',               [AnalysisStudyController::class, 'finOpen'])->whereNumber('study')->name('.fin');
+            Route::post('/{study}/fin/calc',         [AnalysisStudyController::class, 'finCalc'])->whereNumber('study')->name('.fin.calc');
+            Route::post('/{study}/fin/reseed',       [AnalysisStudyController::class, 'finReseed'])->whereNumber('study')->name('.fin.reseed');
+            // F7: variance (actual compared with the plan)
+            Route::get('/{study}/var',               [AnalysisStudyController::class, 'varOpen'])->whereNumber('study')->name('.var');
+            Route::post('/{study}/var/calc',         [AnalysisStudyController::class, 'varCalc'])->whereNumber('study')->name('.var.calc');
+            Route::post('/{study}/var/sample',       [AnalysisStudyController::class, 'varSample'])->whereNumber('study')->name('.var.sample');
+            Route::post('/{study}/var/backtest',     [AnalysisStudyController::class, 'varBacktest'])->whereNumber('study')->name('.var.backtest');
+            // F8: share links of a study (create, list, delete) — the owner side
+            Route::get('/{study}/shares',            [AnalysisStudyController::class, 'shareList'])->whereNumber('study')->name('.shares');
+            Route::post('/{study}/shares',           [AnalysisStudyController::class, 'shareStore'])->whereNumber('study')->name('.shares.store');
+            Route::delete('/{study}/shares/{link}',  [AnalysisStudyController::class, 'shareDestroy'])->whereNumber('study')->whereNumber('link')->name('.shares.destroy');
+            // F9: Excel (template, upload, workbook, variance) and the Board pack
+            Route::get('/{study}/var/template',      [AnalysisStudyController::class, 'varTemplate'])->whereNumber('study')->name('.var.template');
+            Route::post('/{study}/var/upload',       [AnalysisStudyController::class, 'varUpload'])->whereNumber('study')->name('.var.upload');
+            Route::get('/{study}/var/book',          [AnalysisStudyController::class, 'varBook'])->whereNumber('study')->name('.var.book');
+            Route::get('/{study}/book',              [AnalysisStudyController::class, 'exportBook'])->whereNumber('study')->name('.book');
+            Route::get('/{study}/pack',              [AnalysisStudyController::class, 'pack'])->whereNumber('study')->name('.pack');
+            Route::get('/{study}/pack/data',         [AnalysisStudyController::class, 'packData'])->whereNumber('study')->name('.pack.data');
+            // F5: opening balance from the uploaded statements
+            Route::post('/{study}/fin/ob-fill',      [AnalysisStudyController::class, 'finObFill'])->whereNumber('study')->name('.fin.obfill');
+        });
+
+        // Data tab — Excel upload (templates, check, confirm), data checks, mortality entry
+        Route::prefix('data')->name('data.')->group(function () {
+            Route::get('/',                       [AnalysisDataController::class, 'data'])->name('index');
+            Route::post('/statements',            [AnalysisDataController::class, 'statementsStore'])->name('statements.store');
+            Route::post('/mortality',             [AnalysisDataController::class, 'mortalityStore'])->name('mortality.store');
+            Route::delete('/mortality/{id}',      [AnalysisDataController::class, 'mortalityDestroy'])->whereNumber('id')->name('mortality.destroy');
+            Route::get('/{dataset}/template',     [AnalysisDataController::class, 'template'])->name('template');
+            Route::get('/{dataset}/export',       [AnalysisDataController::class, 'export'])->name('export');
+            Route::get('/{dataset}/rows',         [AnalysisDataController::class, 'rows'])->name('rows');
+            Route::post('/{dataset}/upload',      [AnalysisDataController::class, 'upload'])->name('upload');
+            Route::post('/{dataset}/commit',      [AnalysisDataController::class, 'commit'])->name('commit');
+            Route::delete('/{dataset}',           [AnalysisDataController::class, 'clear'])->name('clear');
+        });
+    });
 
     // ── Profile ────────────────────────────────────────
     Route::prefix('profile')->name('profile.')->group(function () {
@@ -75,7 +190,7 @@ Route::middleware(['auth', \App\Http\Middleware\CheckSubscriptionActive::class])
     // ── Theme Toggle ───────────────────────────────────
     // FIX: was response()->json() — Inertia requires a redirect, not JSON.
     Route::post('/theme', function () {
-        $theme = request('theme', 'dark');
+        $theme = request('theme', 'light');
         abort_unless(in_array($theme, ['light', 'dark']), 422);
         auth()->user()->update(['theme' => $theme]);
         return back();

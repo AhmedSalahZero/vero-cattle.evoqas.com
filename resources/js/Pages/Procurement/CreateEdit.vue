@@ -202,7 +202,7 @@ const sectionBadge = () => ({
 				<template v-if="isEdit">
 					{{ lang === 'ar' ? 'تعديل أمر الشراء' : 'Edit Purchase Order' }}
 					<span v-if="procurement?.po_reference"
-						style="color:var(--cv-amber);font-size:1rem;margin-inline-start:8px">
+						style="color: var(--cv-amber-text);font-size:1rem;margin-inline-start:8px">
 						{{ procurement.po_reference }}
 					</span>
 				</template>
@@ -214,7 +214,7 @@ const sectionBadge = () => ({
 			</div>
 			<div class="cv-page-hero-sub">
 				<template v-if="previewSupplier">
-					<span style="color:var(--cv-amber)">{{ n(previewSupplier, 'name') }}</span>
+					<span style="color: var(--cv-amber-text)">{{ n(previewSupplier, 'name') }}</span>
 					<span v-if="previewFarm"> · {{ n(previewFarm, 'name') }}</span>
 					<!-- Cattle: head range -->
 					<span v-if="isCattle && form.min_head && form.max_head"> &nbsp;· <span
@@ -262,7 +262,7 @@ const sectionBadge = () => ({
 			<div v-if="isEdit" class="mb-5">
 				<span
 					:style="isInventory
-						? 'font-size:.78rem;font-weight:600;color:var(--cv-amber);background:var(--cv-amber-light);border:1px solid var(--cv-amber-border);padding:4px 12px;border-radius:6px;display:inline-flex;align-items:center;gap:6px'
+						? 'font-size:.78rem;font-weight:600;color: var(--cv-amber-text);background:var(--cv-amber-light);border:1px solid var(--cv-amber-border);padding:4px 12px;border-radius:6px;display:inline-flex;align-items:center;gap:6px'
 						: 'font-size:.78rem;font-weight:600;color:var(--cv-green-bright);background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.25);padding:4px 12px;border-radius:6px;display:inline-flex;align-items:center;gap:6px'">
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
 						stroke-linejoin="round" style="width:13px;height:13px">

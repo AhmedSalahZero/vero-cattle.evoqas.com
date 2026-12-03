@@ -385,7 +385,7 @@ function goToPage(url) {
                         </div>
                         <div class="cv-hero-stat" v-if="stats.quarantine > 0">
                             <span class="cv-hero-stat-dot dot-amber"></span>
-                            <span class="cv-hero-stat-val" style="color:var(--cv-amber)">{{ stats.quarantine }}</span>
+                            <span class="cv-hero-stat-val" style="color: var(--cv-amber-text)">{{ stats.quarantine }}</span>
                             <span class="cv-hero-stat-label">{{ L.statQuarantine }}</span>
                         </div>
                         <div class="cv-hero-stat">
@@ -395,7 +395,7 @@ function goToPage(url) {
                         </div>
                         <div class="cv-hero-stat" v-if="stats.groups > 1">
                             <span class="cv-hero-stat-dot" style="background:#a06be8;box-shadow:0 0 6px #a06be8"></span>
-                            <span class="cv-hero-stat-val" style="color:#a06be8">{{ stats.groups }}</span>
+                            <span class="cv-hero-stat-val" style="color:#7C4DD6">{{ stats.groups }}</span>
                             <span class="cv-hero-stat-label">{{ L.statGroups }}</span>
                         </div>
                     </div>
@@ -740,7 +740,7 @@ function goToPage(url) {
 
 /* ── Hero ────────────────────────────────────────────────── */
 .cv-page-hero {
-    background: linear-gradient(135deg, #0a1f11 0%, #0d2b18 60%, #0e1f13 100%);
+    background: var(--cv-hero-grad);
     border-bottom: 1px solid rgba(77,191,122,0.12);
     padding: 2rem 2rem 1.5rem;
     position: relative; overflow: hidden;
@@ -762,7 +762,7 @@ function goToPage(url) {
     width: 160px; height: auto; color: var(--cv-green-bright); opacity: 0.6; pointer-events: none;
 }
 [dir="rtl"] .cv-hero-watermark { right: auto; left: 2rem; transform: translateY(-50%) scaleX(-1); }
-.cv-page-hero-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cv-amber); margin-bottom: 0.35rem; }
+.cv-page-hero-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cv-amber-text); margin-bottom: 0.35rem; }
 .cv-page-hero-title { font-size: 1.75rem; font-weight: 800; color: var(--cv-text-primary); line-height: 1.15; margin-bottom: 0.4rem; }
 .cv-page-hero-sub { font-size: 0.875rem; color: var(--cv-text-muted); }
 .cv-page-hero-actions { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.25rem; }
@@ -855,8 +855,8 @@ function goToPage(url) {
 .cv-chip-blue   { color: var(--cv-blue-text);    background: rgba(77,150,255,0.08);   border-color: rgba(77,150,255,0.2); }
 .cv-chip-green  { color: var(--cv-green-bright); background: rgba(77,191,122,0.08);  border-color: rgba(77,191,122,0.2); }
 .cv-chip-muted  { color: var(--cv-text-muted);   background: rgba(128,128,128,0.08); border-color: rgba(128,128,128,0.2); }
-.cv-chip-active { color: #4DBF7A;                background: rgba(77,191,122,0.1);   border-color: rgba(77,191,122,0.25); }
-.cv-chip-weight { color: var(--cv-amber);        background: rgba(245,166,35,0.08);  border-color: rgba(245,166,35,0.2); }
+.cv-chip-active { color: var(--cv-green-bright);                background: rgba(77,191,122,0.1);   border-color: rgba(77,191,122,0.25); }
+.cv-chip-weight { color: var(--cv-amber-text);        background: rgba(245,166,35,0.08);  border-color: rgba(245,166,35,0.2); }
 .cv-chip-farm   { color: #a06be8;                background: rgba(160,107,232,0.08); border-color: rgba(160,107,232,0.2); }
 
 /* Group body / collapse */
@@ -924,7 +924,7 @@ function goToPage(url) {
 .cv-tag-link:hover { color: var(--cv-green-bright); }
 .cv-born-badge {
     font-size: 0.65rem; font-weight: 700; letter-spacing: 0.04em;
-    color: var(--cv-amber); text-transform: uppercase;
+    color: var(--cv-amber-text); text-transform: uppercase;
 }
 
 /* RFID */
@@ -957,9 +957,9 @@ function goToPage(url) {
 
 /* ── Badges ──────────────────────────────────────────────── */
 .cv-badge { display: inline-block; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; padding: 0.18rem 0.55rem; border-radius: 20px; border: 1px solid; text-transform: uppercase; white-space: nowrap; }
-.cv-badge-green   { color: #4DBF7A; background: rgba(77,191,122,0.1);  border-color: rgba(77,191,122,0.25); }
+.cv-badge-green   { color: var(--cv-green-bright); background: rgba(77,191,122,0.1);  border-color: rgba(77,191,122,0.25); }
 .cv-badge-info    { color: var(--cv-blue-text); background: rgba(77,150,255,0.1); border-color: rgba(77,150,255,0.25); }
-.cv-badge-amber   { color: var(--cv-amber);    background: rgba(245,166,35,0.1); border-color: rgba(245,166,35,0.25); }
+.cv-badge-amber   { color: var(--cv-amber-text);    background: rgba(245,166,35,0.1); border-color: rgba(245,166,35,0.25); }
 .cv-badge-danger  { color: var(--cv-danger-text); background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.25); }
 .cv-badge-neutral { color: var(--cv-text-muted); background: rgba(128,128,128,0.1); border-color: rgba(128,128,128,0.2); }
 
