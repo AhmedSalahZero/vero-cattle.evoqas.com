@@ -1,0 +1,1 @@
+.sh-print-msg{display:none}@media print{.sh-hide-print{display:none!important}.sh-noprint main>:not(.sh-print-msg){display:none!important}.sh-noprint .sh-print-msg{display:block!important;font-size:16px;margin-top:40px}}
